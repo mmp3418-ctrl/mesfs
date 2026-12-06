@@ -21,7 +21,7 @@ export function PageTransitionLoader() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-white/90 backdrop-blur-md animate-loader-fade"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-canvas/90 backdrop-blur-md animate-loader-fade"
       role="status"
       aria-live="polite"
       aria-label={t('common.loading')}
@@ -70,7 +70,7 @@ export function PageTransitionLoader() {
           </span>
         </div>
 
-        <p className="text-sm font-bold tracking-wide text-charcoal">
+        <p className="text-sm font-bold tracking-wide text-ink">
           <span className="text-brand">{t('brand.name')}</span>
           <span className="mx-1.5 text-silver">|</span>
           <span>{t('brand.nameEn')}</span>

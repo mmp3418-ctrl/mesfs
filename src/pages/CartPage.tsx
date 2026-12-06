@@ -18,12 +18,12 @@ export function CartPage() {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <SectionHeading title={t('cart.title')} subtitle={t('cart.subtitle')} />
-        <div className="mt-10 flex flex-col items-center rounded-xl border border-border-subtle bg-canvas px-6 py-16 text-center card-engineered">
+        <div className="mt-10 flex flex-col items-center rounded-xl border border-border-subtle bg-surface px-6 py-16 text-center card-engineered">
           <ShoppingBag className="size-12 text-silver" strokeWidth={1.5} />
           <p className="mt-4 text-ink-soft">{t('cart.empty')}</p>
           <Link
             to="/products"
-            className="mt-6 inline-flex min-h-11 items-center rounded-md btn-brand-gradient px-5 text-sm font-bold text-canvas shadow-sm"
+            className="mt-6 inline-flex min-h-11 items-center rounded-md btn-brand-gradient px-5 text-sm font-bold text-white shadow-sm"
           >
             {t('cart.browse')}
           </Link>
@@ -42,14 +42,14 @@ export function CartPage() {
             {lines.map((line) => (
               <li
                 key={line.productId}
-                className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-canvas p-4 card-engineered sm:flex-row sm:items-center"
+                className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface p-4 card-engineered sm:flex-row sm:items-center"
               >
                 <div className="w-full shrink-0 sm:w-28">
                   <ProductVisual product={line.product} size="sm" />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-base font-bold text-charcoal">
+                  <h3 className="truncate text-base font-bold text-ink">
                     {L(line.product.name)}
                   </h3>
                   <p className="mt-1 text-sm font-semibold text-brand">
@@ -64,7 +64,7 @@ export function CartPage() {
                   <div className="inline-flex items-center rounded-md border border-border-subtle bg-surface-muted">
                     <button
                       type="button"
-                      className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-charcoal"
+                      className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-ink"
                       aria-label={t('cart.decrease')}
                       onClick={() =>
                         setQuantity(line.productId, line.quantity - 1)
@@ -72,12 +72,12 @@ export function CartPage() {
                     >
                       <Minus className="size-4" />
                     </button>
-                    <span className="min-w-10 text-center tabular-nums font-bold text-charcoal">
+                    <span className="min-w-10 text-center tabular-nums font-bold text-ink">
                       {line.quantity}
                     </span>
                     <button
                       type="button"
-                      className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-charcoal"
+                      className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-ink"
                       aria-label={t('cart.increase')}
                       onClick={() =>
                         setQuantity(line.productId, line.quantity + 1)
@@ -109,12 +109,12 @@ export function CartPage() {
             <div className="p-5">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-silver">{t('cart.subtotal')}</span>
-                <span className="tabular-nums font-semibold text-canvas">
+                <span className="tabular-nums font-semibold text-white">
                   {formatLyd(subtotalLyd, locale)}
                 </span>
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
-                <span className="font-bold text-canvas">{t('cart.total')}</span>
+                <span className="font-bold text-white">{t('cart.total')}</span>
                 <span className="tabular-nums text-xl font-extrabold text-precision">
                   {formatLyd(totalLyd, locale)}
                 </span>
@@ -123,7 +123,7 @@ export function CartPage() {
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
-                className="mt-6 inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-md btn-brand-gradient text-sm font-bold text-canvas shadow-md"
+                className="mt-6 inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-md btn-brand-gradient text-sm font-bold text-white shadow-md"
               >
                 <MessageCircle className="size-4" />
                 {t('cart.checkout')}

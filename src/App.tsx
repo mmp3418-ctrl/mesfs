@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { LanguageProvider } from '@/context/LanguageContext'
+import { ThemeProvider } from '@/context/ThemeContext'
 import { StoreDataProvider } from '@/context/StoreDataContext'
 import { CartProvider } from '@/context/CartContext'
 import { ToastProvider } from '@/context/ToastContext'
@@ -12,24 +13,26 @@ import { ContactPage } from '@/pages/ContactPage'
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <ToastProvider>
-        <StoreDataProvider>
-          <CartProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route element={<Layout />}>
-                  <Route index element={<HomePage />} />
-                  <Route path="products" element={<ProductsPage />} />
-                  <Route path="cart" element={<CartPage />} />
-                  <Route path="about" element={<AboutPage />} />
-                  <Route path="contact" element={<ContactPage />} />
-                </Route>
-              </Routes>
-            </BrowserRouter>
-          </CartProvider>
-        </StoreDataProvider>
-      </ToastProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <StoreDataProvider>
+            <CartProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route element={<Layout />}>
+                    <Route index element={<HomePage />} />
+                    <Route path="products" element={<ProductsPage />} />
+                    <Route path="cart" element={<CartPage />} />
+                    <Route path="about" element={<AboutPage />} />
+                    <Route path="contact" element={<ContactPage />} />
+                  </Route>
+                </Routes>
+              </BrowserRouter>
+            </CartProvider>
+          </StoreDataProvider>
+        </ToastProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   )
 }

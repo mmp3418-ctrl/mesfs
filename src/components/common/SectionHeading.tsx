@@ -11,7 +11,7 @@ export function SectionHeading({
   align = 'start',
   tone = 'light',
 }: SectionHeadingProps) {
-  const titleColor = tone === 'dark' ? 'text-canvas' : 'text-charcoal'
+  const titleColor = tone === 'dark' ? 'text-white' : 'text-ink'
   const subColor = tone === 'dark' ? 'text-silver' : 'text-ink-soft'
 
   return (
@@ -20,12 +20,12 @@ export function SectionHeading({
         {title}
       </h2>
       {subtitle ? (
-        <p className={`mt-2 max-w-2xl text-base md:text-lg ${subColor}`}>
+        <p className={`mt-2 max-w-2xl text-base leading-relaxed md:text-lg ${subColor}`}>
           {subtitle}
         </p>
       ) : null}
       <div
-        className={`mt-4 h-1 w-16 rounded-full bg-gradient-to-r from-brand to-precision ${
+        className={`mt-4 h-1 w-16 rounded-full bg-gradient-to-r from-brand via-brand-gold to-precision ${
           align === 'center' ? 'mx-auto' : ''
         }`}
       />

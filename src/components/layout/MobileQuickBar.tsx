@@ -18,7 +18,7 @@ export function MobileQuickBar() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-white/95 backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-canvas/95 backdrop-blur-md sm:hidden"
       aria-label="Quick actions"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom)]">
@@ -38,7 +38,7 @@ export function MobileQuickBar() {
               <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
               <span>{t(item.key)}</span>
               {item.to === '/cart' && itemCount > 0 ? (
-                <span className="absolute top-1.5 end-[28%] flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-canvas">
+                <span className="absolute top-1.5 end-[28%] flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
                   {itemCount > 99 ? '99+' : itemCount}
                 </span>
               ) : null}

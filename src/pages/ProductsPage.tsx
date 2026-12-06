@@ -104,7 +104,7 @@ export function ProductsPage() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <SectionHeading title={t('products.title')} subtitle={t('products.subtitle')} />
 
-        <div className="mt-8 space-y-4 rounded-xl border border-border-subtle bg-canvas p-4 card-engineered sm:p-5">
+        <div className="mt-8 space-y-4 rounded-xl border border-border-subtle bg-surface p-4 card-engineered sm:p-5">
           <form onSubmit={applySearch} className="relative">
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input
@@ -112,7 +112,7 @@ export function ProductsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('products.search')}
-              className="w-full min-h-12 rounded-md border border-border-subtle bg-surface-muted pe-4 ps-10 text-sm text-charcoal placeholder:text-muted focus:border-brand"
+              className="w-full min-h-12 rounded-md border border-border-subtle bg-surface-muted pe-4 ps-10 text-sm text-ink placeholder:text-muted focus:border-brand"
             />
           </form>
 
@@ -129,8 +129,8 @@ export function ProductsPage() {
                     onClick={() => updateParam('vehicle', opt.id)}
                     className={`min-h-10 rounded-full px-3.5 text-sm font-semibold transition-colors ${
                       vehicleType === opt.id
-                        ? 'bg-brand text-canvas shadow-sm'
-                        : 'border border-border-subtle bg-canvas text-charcoal hover:border-brand hover:text-brand'
+                        ? 'bg-brand text-white shadow-sm'
+                        : 'border border-border-subtle bg-surface text-ink hover:border-brand hover:text-brand'
                     }`}
                   >
                     {L(opt.label)}
@@ -151,8 +151,8 @@ export function ProductsPage() {
                     onClick={() => updateParam('category', opt.id)}
                     className={`min-h-10 rounded-full px-3.5 text-sm font-semibold transition-colors ${
                       category === opt.id
-                        ? 'bg-brand text-canvas shadow-sm'
-                        : 'border border-border-subtle bg-canvas text-charcoal hover:border-brand hover:text-brand'
+                        ? 'bg-brand text-white shadow-sm'
+                        : 'border border-border-subtle bg-surface text-ink hover:border-brand hover:text-brand'
                     }`}
                   >
                     {L(opt.label)}
@@ -175,8 +175,8 @@ export function ProductsPage() {
         {loading ? (
           <p className="mt-10 text-ink-soft">{t('products.loading')}</p>
         ) : error ? (
-          <div className="mt-10 rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-            <p className="text-sm text-red-600">{t('products.error')}</p>
+          <div className="mt-10 rounded-xl border border-brand/30 bg-surface p-6 text-center card-engineered">
+            <p className="text-sm text-ink-soft">{t('products.error')}</p>
             <button
               type="button"
               onClick={() => void refreshAll()}
@@ -190,7 +190,7 @@ export function ProductsPage() {
             <EmptyCatalogState />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="mt-10 rounded-xl border border-border-subtle bg-canvas p-10 text-center card-engineered">
+          <div className="mt-10 rounded-xl border border-border-subtle bg-surface p-10 text-center card-engineered">
             <p className="text-ink-soft">
               {hasActiveFilters ? t('products.noMatch') : t('products.empty')}
             </p>

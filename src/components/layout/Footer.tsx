@@ -24,7 +24,7 @@ export function Footer() {
 
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
         <div>
-          <p className="text-lg font-extrabold text-canvas">
+          <p className="text-lg font-extrabold text-white">
             {t('brand.name')}{' '}
             <span className="text-brand-gold">| {t('brand.nameEn')}</span>
           </p>

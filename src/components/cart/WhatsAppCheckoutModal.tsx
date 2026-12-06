@@ -101,7 +101,7 @@ export function WhatsAppCheckoutModal({
   }
 
   const fieldClass =
-    'mt-1.5 w-full min-h-11 rounded-md border border-border-subtle bg-surface-muted px-3 py-2 text-sm text-charcoal placeholder:text-muted transition-colors focus:border-brand'
+    'mt-1.5 w-full min-h-11 rounded-md border border-border-subtle bg-surface-muted px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors focus:border-brand'
 
   return (
     <div
@@ -117,12 +117,12 @@ export function WhatsAppCheckoutModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-canvas shadow-2xl sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-surface shadow-2xl sm:rounded-2xl">
         <div className="h-1.5 w-full bg-gradient-to-r from-brand via-brand-gold to-precision" />
 
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-4 py-4 sm:px-6">
           <div>
-            <h2 id={titleId} className="text-lg font-extrabold text-charcoal">
+            <h2 id={titleId} className="text-lg font-extrabold text-ink">
               {t('checkout.title')}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{t('checkout.subtitle')}</p>
@@ -130,7 +130,7 @@ export function WhatsAppCheckoutModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink-soft hover:bg-surface-silver hover:text-charcoal"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink-soft hover:bg-surface-silver hover:text-ink"
             aria-label={t('checkout.cancel')}
           >
             <X className="size-5" />
@@ -209,14 +209,14 @@ export function WhatsAppCheckoutModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle px-4 text-sm font-semibold text-charcoal transition-colors hover:border-silver"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle px-4 text-sm font-semibold text-ink transition-colors hover:border-silver"
             >
               {t('checkout.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting || lines.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md btn-brand-gradient px-5 text-sm font-bold text-canvas shadow-sm disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md btn-brand-gradient px-5 text-sm font-bold text-white shadow-sm disabled:opacity-60"
             >
               <MessageCircle className="size-4" />
               {t('checkout.submit')}
@@ -241,7 +241,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-semibold text-charcoal">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </label>
       {children}

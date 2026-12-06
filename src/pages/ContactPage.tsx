@@ -54,7 +54,7 @@ export function ContactPage() {
 
         <ContactGroup
           title={t('contact.phones')}
-          icon={<Phone className="size-5 text-charcoal" />}
+          icon={<Phone className="size-5 text-ink" />}
           slots={contact.phones}
           accent="phone"
           onCopy={handleCopy}
@@ -63,7 +63,7 @@ export function ContactPage() {
         />
 
         <section className="mt-12">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-charcoal">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
             <Share2 className="size-5 text-brand" />
             {t('contact.facebook')}
           </h2>
@@ -75,12 +75,12 @@ export function ContactPage() {
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-precision via-brand to-brand-gold" />
             <div>
-              <p className="text-sm font-bold text-canvas">
+              <p className="text-sm font-bold text-white">
                 {L(contact.facebook.label)}
               </p>
               <p className="mt-1 text-sm text-silver">{contact.facebook.value}</p>
             </div>
-            <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md btn-brand-gradient px-4 text-sm font-bold text-canvas">
+            <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md btn-brand-gradient px-4 text-sm font-bold text-white">
               {t('contact.openFacebook')}
               <ExternalLink className="size-3.5" />
             </span>
@@ -88,22 +88,22 @@ export function ContactPage() {
         </section>
 
         <section className="mt-12">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-charcoal">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
             <MapPin className="size-5 text-brand" />
             {t('contact.location')}
           </h2>
           <div className="mt-4 grid gap-5 lg:grid-cols-2">
-            <div className="relative overflow-hidden rounded-xl border border-border-subtle bg-canvas p-5 card-engineered">
+            <div className="relative overflow-hidden rounded-xl border border-border-subtle bg-surface p-5 card-engineered">
               <div className="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-brand to-charcoal" />
               <p className="text-xs font-bold uppercase tracking-wider text-brand">
                 {L(contact.location.city)}
               </p>
-              <p className="mt-2 text-base font-bold text-charcoal">
+              <p className="mt-2 text-base font-bold text-ink">
                 {L(contact.location.address)}
               </p>
 
               <div className="mt-6">
-                <p className="flex items-center gap-2 text-sm font-bold text-charcoal">
+                <p className="flex items-center gap-2 text-sm font-bold text-ink">
                   <Clock className="size-4 text-brand" />
                   {t('contact.hours')}
                 </p>
@@ -114,7 +114,7 @@ export function ContactPage() {
                       className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle py-2 text-sm last:border-b-0"
                     >
                       <span className="text-ink-soft">{L(row.days)}</span>
-                      <span className="tabular-nums font-semibold text-charcoal">
+                      <span className="tabular-nums font-semibold text-ink">
                         {L(row.hours)}
                       </span>
                     </li>
@@ -126,7 +126,7 @@ export function ContactPage() {
                 href={contact.location.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md btn-brand-gradient px-4 text-sm font-bold text-canvas shadow-sm"
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md btn-brand-gradient px-4 text-sm font-bold text-white shadow-sm"
               >
                 <Map className="size-4" />
                 {t('contact.openMaps')}
@@ -174,7 +174,7 @@ function ContactGroup({
 }) {
   return (
     <section className="mt-10">
-      <h2 className="flex items-center gap-2 text-lg font-extrabold text-charcoal">
+      <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
         {icon}
         {title}
       </h2>
@@ -184,7 +184,7 @@ function ContactGroup({
           return (
             <div
               key={slot.id}
-              className={`relative flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-canvas p-5 card-engineered ${
+              className={`relative flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface p-5 card-engineered ${
                 isPlaceholder ? 'opacity-70' : ''
               }`}
             >
@@ -195,10 +195,10 @@ function ContactGroup({
                     : 'bg-gradient-to-r from-charcoal to-silver'
                 }`}
               />
-              <span className="text-sm font-bold text-charcoal">{L(slot.label)}</span>
+              <span className="text-sm font-bold text-ink">{L(slot.label)}</span>
               <span
                 className={`mt-2 tabular-nums text-lg font-extrabold ${
-                  accent === 'whatsapp' ? 'text-brand' : 'text-charcoal'
+                  accent === 'whatsapp' ? 'text-brand' : 'text-ink'
                 }`}
               >
                 {slot.value}
@@ -214,7 +214,7 @@ function ContactGroup({
                           ? 'noopener noreferrer'
                           : undefined
                       }
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-sm font-bold text-canvas ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-sm font-bold text-white ${
                         accent === 'whatsapp'
                           ? 'btn-brand-gradient'
                           : 'bg-charcoal hover:bg-obsidian'
@@ -228,7 +228,7 @@ function ContactGroup({
                     <button
                       type="button"
                       onClick={() => onCopy(slot.value)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-subtle px-3 text-sm font-semibold text-charcoal hover:border-brand hover:text-brand"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-subtle px-3 text-sm font-semibold text-ink hover:border-brand hover:text-brand"
                     >
                       <Copy className="size-3.5" />
                       {t('contact.copy')}

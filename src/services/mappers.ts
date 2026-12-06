@@ -81,8 +81,8 @@ export function mapDbProduct(row: DbProduct): Product {
       en: row.name_en?.trim() || row.name_ar?.trim() || 'Product',
     },
     description: {
-      ar: row.description_ar?.trim() || '',
-      en: row.description_en?.trim() || '',
+      ar: row.description_ar?.trim() || row.description_en?.trim() || '',
+      en: row.description_en?.trim() || row.description_ar?.trim() || '',
     },
     category,
     vehicleType,
@@ -116,39 +116,56 @@ export function mapDbProduct(row: DbProduct): Product {
 }
 
 export function mapDbSiteContent(row: DbSiteContent): SiteContent {
+  const badgeAr = row.hero_badge_ar?.trim() || ''
+  const badgeEn = row.hero_badge_en?.trim() || ''
+  const titleAr = row.hero_title_ar?.trim() || ''
+  const titleEn = row.hero_title_en?.trim() || ''
+  const subtitleAr = row.hero_subtitle_ar?.trim() || ''
+  const subtitleEn = row.hero_subtitle_en?.trim() || ''
+  const goalTitleAr = row.goal_title_ar?.trim() || ''
+  const goalTitleEn = row.goal_title_en?.trim() || ''
+  const missionAr = row.goal_mission_ar?.trim() || ''
+  const missionEn = row.goal_mission_en?.trim() || ''
+  const visionAr = row.goal_vision_ar?.trim() || ''
+  const visionEn = row.goal_vision_en?.trim() || ''
+  const valuesAr = Array.isArray(row.goal_values_ar) ? row.goal_values_ar : []
+  const valuesEn = Array.isArray(row.goal_values_en) ? row.goal_values_en : []
+
   return {
     id: row.id,
     heroBadge: {
-      ar: row.hero_badge_ar?.trim() || 'المصفاة | Al-Masfah',
-      en: row.hero_badge_en?.trim() || 'Al-Masfah',
+      ar: badgeAr || badgeEn || 'المصفاة | Al-Masfah',
+      en: badgeEn || badgeAr || 'Al-Masfah',
     },
     heroTitle: {
-      ar: row.hero_title_ar?.trim() || 'تزييت دقيق. حماية بلا تنازل.',
-      en: row.hero_title_en?.trim() || 'Precision lubrication. Zero compromise.',
+      ar: titleAr || titleEn || 'تزييت دقيق. حماية بلا تنازل.',
+      en: titleEn || titleAr || 'Precision lubrication. Zero compromise.',
     },
     heroSubtitle: {
       ar:
-        row.hero_subtitle_ar?.trim() ||
+        subtitleAr ||
+        subtitleEn ||
         'زيوت وفلاتر أصلية لسيارات الركاب والشاحنات الثقيلة.',
       en:
-        row.hero_subtitle_en?.trim() ||
+        subtitleEn ||
+        subtitleAr ||
         'Authentic oils and filters for passenger cars and heavy-duty trucks.',
     },
     goalTitle: {
-      ar: row.goal_title_ar?.trim() || 'هدفنا',
-      en: row.goal_title_en?.trim() || 'Our Goal',
+      ar: goalTitleAr || goalTitleEn || 'هدفنا',
+      en: goalTitleEn || goalTitleAr || 'Our Goal',
     },
     goalMission: {
-      ar: row.goal_mission_ar?.trim() || '',
-      en: row.goal_mission_en?.trim() || '',
+      ar: missionAr || missionEn,
+      en: missionEn || missionAr,
     },
     goalVision: {
-      ar: row.goal_vision_ar?.trim() || '',
-      en: row.goal_vision_en?.trim() || '',
+      ar: visionAr || visionEn,
+      en: visionEn || visionAr,
     },
     goalValues: {
-      ar: Array.isArray(row.goal_values_ar) ? row.goal_values_ar : [],
-      en: Array.isArray(row.goal_values_en) ? row.goal_values_en : [],
+      ar: valuesAr.length > 0 ? valuesAr : valuesEn,
+      en: valuesEn.length > 0 ? valuesEn : valuesAr,
     },
   }
 }

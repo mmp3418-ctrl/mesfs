@@ -23,7 +23,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
     product.grade === 'heavy_duty' || product.grade === 'synthetic'
   const badgeColor = isPremium
     ? 'bg-precision text-obsidian'
-    : 'bg-brand text-canvas'
+    : 'bg-brand text-white'
 
   const VehicleIcon =
     product.vehicleType === 'trucks'
@@ -57,10 +57,10 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
           onOpen(product)
         }
       }}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border-subtle bg-canvas card-engineered card-engineered-hover transition-all duration-300 hover:-translate-y-1.5 hover:border-brand focus-visible:border-brand"
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface card-engineered card-engineered-hover transition-all duration-300 hover:-translate-y-1.5 hover:border-brand focus-visible:border-brand"
       aria-label={`${t('products.viewDetails')}: ${L(product.name)}`}
     >
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-brand-gold to-precision opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute inset-x-0 top-0 h-1 card-accent-bar opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
 
       <div className="relative p-3 pb-0">
         <ProductVisual product={product} />
@@ -69,7 +69,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
         >
           {badgeText}
         </span>
-        <span className="absolute end-5 top-5 inline-flex size-8 items-center justify-center rounded-full border border-border-subtle bg-canvas/95 text-charcoal shadow-sm">
+        <span className="absolute end-5 top-5 inline-flex size-8 items-center justify-center rounded-full border border-border-subtle bg-canvas/95 text-ink shadow-sm">
           <VehicleIcon className="size-4" strokeWidth={2} />
         </span>
       </div>
@@ -79,7 +79,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
           <p className="text-xs font-bold uppercase tracking-wider text-brand">
             {product.brand}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-base font-bold leading-snug text-charcoal">
+          <h3 className="mt-1 line-clamp-2 text-base font-bold leading-snug text-ink">
             {L(product.name)}
           </h3>
         </div>
@@ -93,14 +93,14 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-border-subtle pt-3">
-          <p className="tabular-nums text-lg font-extrabold text-obsidian">
+          <p className="tabular-nums text-lg font-extrabold text-ink">
             <span className="text-brand">{formatLyd(product.priceLyd, locale)}</span>
           </p>
           <button
             type="button"
             onClick={handleAdd}
             disabled={!product.inStock}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md btn-brand-gradient px-3 py-2 text-sm font-bold text-canvas shadow-sm transition-opacity duration-200 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md btn-brand-gradient px-3 py-2 text-sm font-bold text-white shadow-sm transition-opacity duration-200 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {justAdded ? (
               <>

@@ -9,7 +9,7 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
 
   return (
     <div
-      className={`inline-flex items-center rounded-md border border-border-subtle bg-canvas p-0.5 shadow-sm ${className}`}
+      className={`inline-flex items-center rounded-md border border-border-subtle bg-surface p-0.5 shadow-sm ${className}`}
       role="group"
       aria-label="Language"
     >
@@ -18,8 +18,8 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
         onClick={() => setLocale('ar')}
         className={`min-h-10 min-w-12 rounded-sm px-3 text-sm font-semibold transition-colors duration-200 ${
           locale === 'ar'
-            ? 'bg-brand text-canvas'
-            : 'text-ink-soft hover:text-charcoal'
+            ? 'bg-brand text-white'
+            : 'text-ink-soft hover:text-ink'
         }`}
       >
         عربي
@@ -29,8 +29,8 @@ export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
         onClick={() => setLocale('en')}
         className={`min-h-10 min-w-12 rounded-sm px-3 text-sm font-semibold transition-colors duration-200 ${
           locale === 'en'
-            ? 'bg-brand text-canvas'
-            : 'text-ink-soft hover:text-charcoal'
+            ? 'bg-brand text-white'
+            : 'text-ink-soft hover:text-ink'
         }`}
       >
         EN

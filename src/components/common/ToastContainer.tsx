@@ -28,13 +28,13 @@ export function ToastContainer() {
             role="status"
           >
             <Icon className="mt-0.5 size-5 shrink-0" strokeWidth={2} />
-            <p className="flex-1 text-sm font-semibold leading-snug text-canvas">
+            <p className="flex-1 text-sm font-semibold leading-snug text-white">
               {toast.message}
             </p>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-silver hover:bg-white/10 hover:text-canvas"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-silver hover:bg-white/10 hover:text-white"
               aria-label="Dismiss"
             >
               <X className="size-4" />

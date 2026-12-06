@@ -47,11 +47,11 @@ export function HomePage() {
         <div className="absolute inset-0 industrial-grid opacity-30" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-canvas px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-brand shadow-sm">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-brand shadow-sm">
               <span className="size-2 rounded-full bg-precision" />
               {L(siteContent.heroBadge)}
             </p>
-            <h1 className="max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-charcoal text-balance md:text-5xl lg:text-6xl">
+            <h1 className="max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-ink text-balance md:text-5xl lg:text-6xl">
               {L(siteContent.heroTitle)}
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-soft md:text-lg">
@@ -60,14 +60,14 @@ export function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/products"
-                className="inline-flex min-h-12 items-center gap-2 rounded-md btn-brand-gradient px-6 text-sm font-bold text-canvas shadow-md transition-opacity hover:opacity-95"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md btn-brand-gradient px-6 text-sm font-bold text-white shadow-md transition-opacity hover:opacity-95"
               >
                 {t('hero.ctaProducts')}
                 <Arrow className="size-4" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-charcoal bg-transparent px-6 text-sm font-bold text-charcoal transition-colors hover:bg-charcoal hover:text-canvas"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-ink bg-transparent px-6 text-sm font-bold text-ink transition-colors hover:bg-ink hover:text-canvas"
               >
                 {t('hero.ctaContact')}
               </Link>
@@ -76,7 +76,7 @@ export function HomePage() {
 
           <div className="relative hidden lg:block">
             <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-brand/20 via-transparent to-precision/30 blur-xl" />
-            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-canvas card-engineered">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-surface card-engineered">
               <div className="absolute inset-0 industrial-grid opacity-20" />
               <div className="relative flex h-full flex-col justify-between p-8">
                 <div className="flex items-center justify-between">
@@ -89,7 +89,7 @@ export function HomePage() {
                   <p className="text-sm font-semibold uppercase tracking-widest text-muted">
                     {locale === 'ar' ? 'نظام تزييت صناعي' : 'Industrial lube system'}
                   </p>
-                  <p className="mt-2 text-3xl font-extrabold text-charcoal">
+                  <p className="mt-2 text-3xl font-extrabold text-ink">
                     {locale === 'ar' ? 'سيارات + شاحنات' : 'Cars + Trucks'}
                   </p>
                   <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-surface-silver">
@@ -111,11 +111,11 @@ export function HomePage() {
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <Link
               to="/products?vehicle=cars"
-              className="group relative overflow-hidden rounded-xl border border-border-subtle bg-canvas p-6 card-engineered card-engineered-hover transition-all duration-300 hover:-translate-y-1 hover:border-brand"
+              className="group relative overflow-hidden rounded-xl border border-border-subtle bg-surface p-6 card-engineered card-engineered-hover transition-all duration-300 hover:-translate-y-1 hover:border-brand"
             >
               <div className="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-brand to-brand-gold" />
               <Car className="size-9 text-brand" strokeWidth={1.5} />
-              <h3 className="mt-4 text-xl font-extrabold text-charcoal">{t('home.cars')}</h3>
+              <h3 className="mt-4 text-xl font-extrabold text-ink">{t('home.cars')}</h3>
               <p className="mt-2 text-sm text-ink-soft">{t('home.carsDesc')}</p>
             </Link>
             <Link
@@ -125,20 +125,20 @@ export function HomePage() {
               <div className="absolute inset-0 industrial-grid-dark opacity-30" />
               <div className="absolute inset-y-0 start-0 w-1.5 bg-precision" />
               <Truck className="relative size-9 text-precision" strokeWidth={1.5} />
-              <h3 className="relative mt-4 text-xl font-extrabold text-canvas">
+              <h3 className="relative mt-4 text-xl font-extrabold text-white">
                 {t('home.trucks')}
               </h3>
               <p className="relative mt-2 text-sm text-silver">{t('home.trucksDesc')}</p>
             </Link>
           </div>
 
-          <h3 className="mt-12 text-lg font-bold text-charcoal">{t('home.typesTitle')}</h3>
+          <h3 className="mt-12 text-lg font-bold text-ink">{t('home.typesTitle')}</h3>
           <div className="mt-4 flex flex-wrap gap-2">
             {types.map((type) => (
               <Link
                 key={type.id}
                 to={`/products?category=${type.id}`}
-                className="rounded-full border border-border-subtle bg-canvas px-4 py-2.5 text-sm font-semibold text-charcoal shadow-sm transition-colors hover:border-brand hover:text-brand"
+                className="rounded-full border border-border-subtle bg-surface px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:border-brand hover:text-brand"
               >
                 {L(type.label)}
               </Link>
@@ -210,7 +210,7 @@ export function HomePage() {
                   }`}
                   strokeWidth={1.75}
                 />
-                <h3 className="mt-4 text-base font-bold text-canvas">{item.title}</h3>
+                <h3 className="mt-4 text-base font-bold text-white">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-silver">{item.desc}</p>
               </div>
             ))}

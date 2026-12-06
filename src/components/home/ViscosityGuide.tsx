@@ -50,14 +50,14 @@ export function ViscosityGuide() {
           subtitle={t('guide.subtitle')}
         />
 
-        <div className="mt-8 inline-flex rounded-full border border-border-subtle bg-canvas p-1 shadow-sm">
+        <div className="mt-8 inline-flex rounded-full border border-border-subtle bg-surface p-1 shadow-sm">
           <button
             type="button"
             onClick={() => setTab('car')}
             className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors ${
               tab === 'car'
-                ? 'bg-brand text-canvas'
-                : 'text-charcoal hover:text-brand'
+                ? 'bg-brand text-white'
+                : 'text-ink hover:text-brand'
             }`}
           >
             <Car className="size-4" />
@@ -69,7 +69,7 @@ export function ViscosityGuide() {
             className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors ${
               tab === 'truck'
                 ? 'bg-obsidian text-precision'
-                : 'text-charcoal hover:text-brand'
+                : 'text-ink hover:text-brand'
             }`}
           >
             <Truck className="size-4" />
@@ -85,7 +85,7 @@ export function ViscosityGuide() {
               className={`group relative overflow-hidden rounded-xl border p-5 card-engineered transition-all duration-300 hover:-translate-y-1 ${
                 tab === 'truck'
                   ? 'border-white/10 bg-obsidian hover:border-precision/50'
-                  : 'border-border-subtle bg-canvas hover:border-brand'
+                  : 'border-border-subtle bg-surface hover:border-brand'
               }`}
             >
               <div

@@ -10,7 +10,7 @@ const accentMap = {
 const iconColor = {
   brand: 'text-brand',
   gold: 'text-brand-gold',
-  precision: 'text-charcoal',
+  precision: 'text-ink',
 } as const
 
 function ProductIcon({
@@ -85,7 +85,7 @@ export function ProductVisual({ product, size = 'md' }: ProductVisualProps) {
             {product.specs.viscosity}
           </span>
         ) : (
-          <span className="rounded-sm bg-obsidian px-2.5 py-1 text-xs font-semibold text-canvas">
+          <span className="rounded-sm bg-obsidian px-2.5 py-1 text-xs font-semibold text-white">
             {product.specs.volume}
           </span>
         )}

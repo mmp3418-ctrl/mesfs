@@ -3,8 +3,9 @@ import { Link, NavLink } from 'react-router-dom'
 import { Menu, X, ShoppingCart, MessageCircle } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useCart } from '@/context/CartContext'
-import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
 import { useStoreData } from '@/context/StoreDataContext'
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
+import { ThemeToggle } from '@/components/common/ThemeToggle'
 
 const links = [
   { to: '/', key: 'nav.home' },
@@ -32,19 +33,19 @@ export function Navbar() {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-200 ${
       isActive
-        ? 'bg-brand text-canvas shadow-sm'
-        : 'text-charcoal hover:bg-surface-silver hover:text-brand'
+        ? 'bg-brand text-white shadow-sm'
+        : 'text-ink hover:bg-surface-silver hover:text-brand'
     }`
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="group flex shrink-0 items-center gap-2.5">
           <span className="flex size-9 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-gold shadow-[0_6px_16px_-6px_rgba(255,106,0,0.55)]">
             <span className="size-2.5 rounded-full bg-precision" />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="text-base font-extrabold text-charcoal">
+            <span className="text-base font-extrabold text-ink">
               {t('brand.name')}
             </span>
             <span className="text-[11px] font-semibold tracking-wide text-brand">
@@ -62,18 +63,19 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
+          <div className="hidden items-center gap-2 sm:flex">
+            <ThemeToggle />
             <LanguageSwitcher />
           </div>
 
           <Link
             to="/cart"
-            className="relative inline-flex size-11 items-center justify-center rounded-md border border-border-subtle bg-canvas text-charcoal transition-colors hover:border-brand hover:text-brand"
+            className="relative inline-flex size-11 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink transition-colors hover:border-brand hover:text-brand"
             aria-label={t('nav.cart')}
           >
             <ShoppingCart className="size-5" />
             {itemCount > 0 ? (
-              <span className="absolute -top-1.5 -end-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-canvas">
+              <span className="absolute -top-1.5 -end-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
             ) : null}
@@ -81,7 +83,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-md border border-border-subtle bg-canvas text-charcoal lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink lg:hidden"
             aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -92,7 +94,7 @@ export function Navbar() {
       </div>
 
       {open ? (
-        <div className="border-t border-border-subtle bg-canvas lg:hidden">
+        <div className="border-t border-border-subtle bg-surface lg:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4" aria-label="Mobile">
             {links.map((link) => (
               <NavLink
@@ -109,13 +111,14 @@ export function Navbar() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full btn-brand-gradient px-4 text-sm font-bold text-canvas"
+              className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-full btn-brand-gradient px-4 text-sm font-bold text-white"
               onClick={() => setOpen(false)}
             >
               <MessageCircle className="size-4" />
               WhatsApp
             </a>
-            <div className="mt-3 border-t border-border-subtle pt-3 sm:hidden">
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3 sm:hidden">
+              <ThemeToggle />
               <LanguageSwitcher />
             </div>
           </nav>

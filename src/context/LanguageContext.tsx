@@ -18,7 +18,8 @@ interface LanguageContextValue {
   setLocale: (locale: Locale) => void
   toggleLocale: () => void
   t: (key: string) => string
-  L: (value: LocalizedString) => string
+  /** Prefer active locale; fall back to the other language when empty. */
+  L: (value: LocalizedString | null | undefined) => string
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
@@ -31,6 +32,17 @@ function readStoredLocale(): Locale {
     /* ignore */
   }
   return 'ar'
+}
+
+function pickLocalized(
+  value: LocalizedString | null | undefined,
+  locale: Locale,
+): string {
+  if (!value) return ''
+  const primary = (value[locale] ?? '').trim()
+  if (primary) return primary
+  const fallbackLocale: Locale = locale === 'ar' ? 'en' : 'ar'
+  return (value[fallbackLocale] ?? '').trim()
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -61,7 +73,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLocale,
       toggleLocale,
       t: (key: string) => translate(locale, key),
-      L: (value: LocalizedString) => value[locale],
+      L: (localized) => pickLocalized(localized, locale),
     }),
     [locale, setLocale, toggleLocale],
   )

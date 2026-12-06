@@ -48,9 +48,8 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
       setSiteContent(nextContent)
       setContact(nextContact)
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Store sync failed'
-      console.error('[StoreData]', message)
-      setError(message)
+      console.error('[StoreData]', err)
+      setError('unavailable')
     } finally {
       setLoading(false)
     }

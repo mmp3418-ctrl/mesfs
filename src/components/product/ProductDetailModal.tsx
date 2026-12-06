@@ -77,7 +77,7 @@ export function ProductDetailModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-canvas shadow-2xl sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border-subtle bg-surface shadow-2xl sm:rounded-2xl">
         <div className="h-1.5 w-full bg-gradient-to-r from-brand via-brand-gold to-precision" />
 
         <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3 sm:px-6">
@@ -87,7 +87,7 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex size-11 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-surface-silver hover:text-charcoal"
+            className="inline-flex size-11 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-surface-silver hover:text-ink"
             aria-label={t('products.close')}
           >
             <X className="size-5" />
@@ -102,14 +102,14 @@ export function ProductDetailModal({
               <div>
                 <h2
                   id={titleId}
-                  className="text-xl font-extrabold leading-snug text-charcoal md:text-2xl"
+                  className="text-xl font-extrabold leading-snug text-ink md:text-2xl"
                 >
                   {L(product.name)}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   {L(product.description)}
                 </p>
-                <span className="mt-3 inline-flex rounded-full border border-border-subtle bg-surface-silver px-2.5 py-1 text-xs font-semibold text-charcoal">
+                <span className="mt-3 inline-flex rounded-full border border-border-subtle bg-surface-silver px-2.5 py-1 text-xs font-semibold text-ink">
                   {localizeVehicle(locale, product.vehicleType)}
                 </span>
               </div>
@@ -119,7 +119,7 @@ export function ProductDetailModal({
               </p>
 
               <div>
-                <h3 className="mb-2 text-sm font-bold text-charcoal">
+                <h3 className="mb-2 text-sm font-bold text-ink">
                   {t('products.specs')}
                 </h3>
                 <div className="overflow-hidden rounded-lg border border-border-subtle">
@@ -138,7 +138,7 @@ export function ProductDetailModal({
                             >
                               {row.label}
                             </th>
-                            <td className="px-3 py-2.5 text-charcoal">{row.value}</td>
+                            <td className="px-3 py-2.5 text-ink">{row.value}</td>
                           </tr>
                         ))}
                     </tbody>
@@ -150,18 +150,18 @@ export function ProductDetailModal({
                 <div className="inline-flex items-center rounded-md border border-border-subtle bg-surface-muted">
                   <button
                     type="button"
-                    className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-charcoal"
+                    className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-ink"
                     aria-label={t('cart.decrease')}
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
                   >
                     <Minus className="size-4" />
                   </button>
-                  <span className="min-w-10 text-center tabular-nums font-bold text-charcoal">
+                  <span className="min-w-10 text-center tabular-nums font-bold text-ink">
                     {qty}
                   </span>
                   <button
                     type="button"
-                    className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-charcoal"
+                    className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-ink"
                     aria-label={t('cart.increase')}
                     onClick={() => setQty((q) => q + 1)}
                   >
@@ -173,7 +173,7 @@ export function ProductDetailModal({
                   type="button"
                   onClick={handleAdd}
                   disabled={!product.inStock}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md btn-brand-gradient px-4 py-2.5 text-sm font-bold text-canvas shadow-sm disabled:opacity-50 sm:flex-none sm:px-6"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md btn-brand-gradient px-4 py-2.5 text-sm font-bold text-white shadow-sm disabled:opacity-50 sm:flex-none sm:px-6"
                 >
                   <ShoppingCart className="size-4" />
                   {product.inStock ? t('products.add') : t('products.outOfStock')}
