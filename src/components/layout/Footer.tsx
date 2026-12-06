@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { BrandLogo } from '@/components/BrandLogo'
 import { useLanguage } from '@/context/LanguageContext'
 import { useStoreData } from '@/context/StoreDataContext'
 
@@ -24,11 +25,18 @@ export function Footer() {
 
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
         <div>
-          <p className="text-lg font-extrabold text-white">
-            {t('brand.name')}{' '}
-            <span className="text-brand-gold">| {t('brand.nameEn')}</span>
-          </p>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-silver">
+          <Link to="/" className="inline-flex items-center gap-3">
+            <BrandLogo size="md" onDark />
+            <span className="flex flex-col leading-tight">
+              <span className="text-lg font-extrabold text-white">
+                {t('brand.name')}
+              </span>
+              <span className="text-sm font-semibold text-brand-gold">
+                {t('brand.nameEn')}
+              </span>
+            </span>
+          </Link>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-silver">
             {t('brand.tagline')}
           </p>
           <p className="mt-4 text-sm font-semibold text-precision">

@@ -4,6 +4,7 @@ import { Menu, X, ShoppingCart, MessageCircle } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useCart } from '@/context/CartContext'
 import { useStoreData } from '@/context/StoreDataContext'
+import { BrandLogo } from '@/components/BrandLogo'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 
@@ -41,9 +42,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-gold shadow-[0_6px_16px_-6px_rgba(255,106,0,0.55)]">
-            <span className="size-2.5 rounded-full bg-precision" />
-          </span>
+          <BrandLogo size="sm" />
           <span className="flex flex-col leading-none">
             <span className="text-base font-extrabold text-ink">
               {t('brand.name')}
