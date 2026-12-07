@@ -145,14 +145,23 @@ export function computeLoyaltyPreview(
 export function progressTowardRedeem(
   balance: number,
   minRedeemPoints: number,
-): { current: number; target: number; ratio: number } {
+): { current: number; target: number; ratio: number; remaining: number } {
   const target = Math.max(1, Math.trunc(minRedeemPoints))
   const current = Math.max(0, Math.trunc(balance))
   return {
     current,
     target,
     ratio: Math.min(1, current / target),
+    remaining: Math.max(0, target - current),
   }
+}
+
+/** Loyalty/discount codes unlock only at or above the redeem threshold. */
+export function isThresholdUnlocked(
+  balance: number,
+  minRedeemPoints: number,
+): boolean {
+  return Math.max(0, Math.trunc(balance)) >= Math.max(1, Math.trunc(minRedeemPoints))
 }
 
 export function toSafeInt(value: unknown, fallback = 0): number {

@@ -20,7 +20,6 @@ function isHistoryEntry(value: unknown): value is LoyaltyHistoryEntry {
   const row = value as LoyaltyHistoryEntry
   return (
     typeof row.orderRef === 'string' &&
-    typeof row.issuedNextCode === 'string' &&
     typeof row.pointsEarned === 'number' &&
     typeof row.at === 'string'
   )
@@ -49,6 +48,7 @@ function migrateLegacy(raw: string): LoyaltyLocalState | null {
             ...h,
             pointsRedeemed: Math.max(0, Math.trunc(h.pointsRedeemed || 0)),
             discountLyd: Math.max(0, Math.trunc(h.discountLyd || 0)),
+            issuedNextCode: h.issuedNextCode || null,
           }))
         : [],
       lastIssuedCode:
@@ -93,29 +93,54 @@ export function writeLoyaltyState(state: LoyaltyLocalState): void {
   }
 }
 
+/**
+ * Apply an order reward locally.
+ * Empty `issuedNextCode` clears the unlocked threshold code (balance fell below threshold).
+ */
 export function applyLocalReward(
   prev: LoyaltyLocalState,
   entry: LoyaltyHistoryEntry,
   phone?: string | null,
+  opts?: { clearThresholdCode?: boolean; keepThresholdCode?: string | null },
 ): LoyaltyLocalState {
   const applied = entry.appliedCode?.trim().toUpperCase() || null
-  const issued = entry.issuedNextCode.trim().toUpperCase()
+  const issued = (entry.issuedNextCode || '').trim().toUpperCase()
   const usedCodes = applied
     ? Array.from(new Set([...prev.usedCodes, applied]))
     : prev.usedCodes
-  const issuedCodes = issued
-    ? Array.from(new Set([...prev.issuedCodes, issued]))
-    : prev.issuedCodes
   const earned = Math.max(0, Math.trunc(entry.pointsEarned))
   const redeemed = Math.max(0, Math.trunc(entry.pointsRedeemed || 0))
+  const nextBalance = Math.max(0, prev.pointsBalance - redeemed + earned)
+
+  let lastIssuedCode = prev.lastIssuedCode
+  let issuedCodes = prev.issuedCodes
+
+  if (opts?.clearThresholdCode) {
+    lastIssuedCode = null
+  } else if (issued) {
+    lastIssuedCode = issued
+    issuedCodes = Array.from(new Set([...prev.issuedCodes, issued]))
+  } else if (opts?.keepThresholdCode) {
+    lastIssuedCode = opts.keepThresholdCode
+  }
 
   return {
-    pointsBalance: Math.max(0, prev.pointsBalance - redeemed + earned),
+    pointsBalance: nextBalance,
     pointsRedeemedTotal: prev.pointsRedeemedTotal + redeemed,
     lastPhone: phone ? normalizePhone(phone) : prev.lastPhone,
     history: [entry, ...prev.history].slice(0, 40),
-    lastIssuedCode: issued || prev.lastIssuedCode,
+    lastIssuedCode,
     issuedCodes,
     usedCodes,
   }
+}
+
+/** Drop unlocked threshold code when balance falls below min redeem points. */
+export function reconcileThresholdCode(
+  state: LoyaltyLocalState,
+  minRedeemPoints: number,
+): LoyaltyLocalState {
+  if (state.pointsBalance >= minRedeemPoints) return state
+  if (!state.lastIssuedCode) return state
+  return { ...state, lastIssuedCode: null }
 }

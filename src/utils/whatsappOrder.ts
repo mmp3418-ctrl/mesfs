@@ -46,7 +46,10 @@ export function buildWhatsAppOrderPayload(
           pointsRedeemed: loyalty.pointsRedeemed,
           discountLyd: loyalty.discountLyd,
           pointsBalance: loyalty.pointsBalance,
-          issuedNextCode: loyalty.issuedNextCode,
+          issuedNextCode: loyalty.codeUnlocked ? loyalty.issuedNextCode : null,
+          codeUnlocked: loyalty.codeUnlocked,
+          pointsToThreshold: loyalty.pointsToThreshold,
+          minRedeemPoints: loyalty.minRedeemPoints,
         }
       : undefined,
   }
@@ -122,18 +125,37 @@ export function buildWhatsAppOrderMessage(
   if (payload.loyalty) {
     const loyaltyHeader =
       locale === 'ar' ? '—— نقاط الولاء ——' : '—— Loyalty Points ——'
+    blocks.push('', loyaltyHeader)
+
+    if (payload.loyalty.appliedCode) {
+      blocks.push(
+        `${locale === 'ar' ? 'الكود المستخدم' : 'Applied Code'}: ${payload.loyalty.appliedCode}`,
+      )
+    }
+
+    if (payload.loyalty.pointsRedeemed > 0) {
+      blocks.push(
+        `${locale === 'ar' ? 'النقاط المستبدلة' : 'Points Redeemed'}: ${payload.loyalty.pointsRedeemed}`,
+        `${locale === 'ar' ? 'قيمة الخصم بالنقاط' : 'Points Discount Value'}: ${formatLyd(payload.loyalty.discountLyd, locale)}`,
+      )
+    }
+
     blocks.push(
-      '',
-      loyaltyHeader,
-      `${locale === 'ar' ? 'الكود المستخدم' : 'Applied Code'}: ${
-        payload.loyalty.appliedCode ?? (locale === 'ar' ? 'لا يوجد' : 'None')
-      }`,
-      `${locale === 'ar' ? 'النقاط المستبدلة' : 'Points Redeemed'}: ${payload.loyalty.pointsRedeemed}`,
-      `${locale === 'ar' ? 'قيمة الخصم بالنقاط' : 'Points Discount Value'}: ${formatLyd(payload.loyalty.discountLyd, locale)}`,
       `${locale === 'ar' ? 'النقاط المكتسبة' : 'Points Earned'}: ${payload.loyalty.pointsEarned}`,
       `${locale === 'ar' ? 'الرصيد الحالي/المتبقي' : 'Current / Remaining Balance'}: ${payload.loyalty.pointsBalance}`,
-      `${locale === 'ar' ? 'كود الطلب القادم' : 'New Code for Next Order'}: ${payload.loyalty.issuedNextCode}`,
     )
+
+    if (payload.loyalty.codeUnlocked && payload.loyalty.issuedNextCode) {
+      blocks.push(
+        `${locale === 'ar' ? 'كود الخصم المتاح' : 'Unlocked Discount Code'}: ${payload.loyalty.issuedNextCode}`,
+      )
+    } else {
+      blocks.push(
+        locale === 'ar'
+          ? `متبقي للوصول إلى ${payload.loyalty.minRedeemPoints} نقطة: ${payload.loyalty.pointsToThreshold}`
+          : `Points remaining to ${payload.loyalty.minRedeemPoints}: ${payload.loyalty.pointsToThreshold}`,
+      )
+    }
   }
 
   return blocks.join('\n')

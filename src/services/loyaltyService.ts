@@ -14,8 +14,10 @@ import {
   DEFAULT_LOYALTY_SETTINGS,
   encodeLedgerNotes,
   generateLoyaltyCode,
+  isThresholdUnlocked,
   normalizeLoyaltyCode,
   parseLedgerNotes,
+  progressTowardRedeem,
   toSafeFloat,
   toSafeInt,
 } from '@/utils/loyalty'
@@ -23,6 +25,7 @@ import { normalizePhone, phoneLookupVariants } from '@/utils/phone'
 import {
   applyLocalReward,
   readLoyaltyState,
+  reconcileThresholdCode,
   writeLoyaltyState,
 } from '@/utils/loyaltyStorage'
 
@@ -322,6 +325,7 @@ export interface CompleteLoyaltyOrderInput {
   appliedCode: LoyaltyCodeInfo | null
   preview: LoyaltyPreview
   local: LoyaltyLocalState
+  settings?: LoyaltySettings
 }
 
 export interface CompleteLoyaltyOrderResult {
@@ -332,13 +336,39 @@ export interface CompleteLoyaltyOrderResult {
 export async function completeLoyaltyOrder(
   input: CompleteLoyaltyOrderInput,
 ): Promise<CompleteLoyaltyOrderResult> {
+  const settings = input.settings ?? DEFAULT_LOYALTY_SETTINGS
+  const minRedeem = settings.minRedeemPoints
   const orderRef = createOrderRef()
   const phone = normalizePhone(input.form.phone)
   const customerLabel = `${input.form.fullName.trim()} / ${phone || input.form.phone.trim()}`
   const preview = input.preview
   const appliedCode = input.appliedCode?.code ?? null
 
-  const issuedNextCode = await insertUniqueCode(orderRef)
+  const prevBalance = input.local.pointsBalance
+  const nextBalance = Math.max(
+    0,
+    prevBalance - preview.pointsRedeemed + preview.totalPoints,
+  )
+  const unlocked = isThresholdUnlocked(nextBalance, minRedeem)
+  const wasUnlocked = isThresholdUnlocked(prevBalance, minRedeem)
+
+  let issuedNextCode: string | null = null
+  if (unlocked) {
+    const existing = (input.local.lastIssuedCode || '').trim().toUpperCase()
+    const existingStillValid =
+      wasUnlocked &&
+      Boolean(existing) &&
+      !input.local.usedCodes.includes(existing) &&
+      existing !== (appliedCode || '')
+
+    // Issue only when first crossing / re-crossing the threshold — not on every purchase.
+    if (existingStillValid) {
+      issuedNextCode = existing
+    } else {
+      issuedNextCode = await insertUniqueCode(orderRef)
+    }
+  }
+
   await markCodeUsed(input.appliedCode, customerLabel)
 
   const notes = encodeLedgerNotes({
@@ -356,7 +386,7 @@ export async function completeLoyaltyOrder(
       bonus_points: preview.bonusPoints,
       total_points_earned: preview.totalPoints,
       applied_code: appliedCode ?? '',
-      issued_next_code: issuedNextCode,
+      issued_next_code: issuedNextCode ?? '',
       status: 'pending',
       notes,
     })
@@ -378,8 +408,13 @@ export async function completeLoyaltyOrder(
       at: new Date().toISOString(),
     },
     phone || input.form.phone,
+    unlocked
+      ? { keepThresholdCode: issuedNextCode }
+      : { clearThresholdCode: true },
   )
   writeLoyaltyState(nextLocal)
+
+  const progress = progressTowardRedeem(nextLocal.pointsBalance, minRedeem)
 
   return {
     local: nextLocal,
@@ -392,9 +427,19 @@ export async function completeLoyaltyOrder(
       pointsRedeemed: preview.pointsRedeemed,
       discountLyd: preview.discountLyd,
       pointsBalance: nextLocal.pointsBalance,
-      issuedNextCode,
+      issuedNextCode: unlocked ? nextLocal.lastIssuedCode : null,
+      codeUnlocked: unlocked,
+      pointsToThreshold: progress.remaining,
+      minRedeemPoints: minRedeem,
       customerName: input.form.fullName.trim(),
       customerPhone: phone || input.form.phone.trim(),
     },
   }
+}
+
+export function clearCodeIfBelowThreshold(
+  local: LoyaltyLocalState,
+  minRedeemPoints: number,
+): LoyaltyLocalState {
+  return reconcileThresholdCode(local, minRedeemPoints)
 }

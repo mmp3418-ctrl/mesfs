@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
-import { CheckCircle2, Gift, Search, X } from 'lucide-react'
+import { CheckCircle2, Copy, Gift, Search, X } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useLoyalty } from '@/context/LoyaltyContext'
+import { useToast } from '@/context/ToastContext'
+import { copyText } from '@/utils/clipboard'
 import { formatLyd } from '@/utils/money'
 
 interface CartLoyaltyPanelProps {
@@ -10,6 +12,7 @@ interface CartLoyaltyPanelProps {
 
 export function CartLoyaltyPanel({ subtotalLyd }: CartLoyaltyPanelProps) {
   const { locale, t } = useLanguage()
+  const { pushToast } = useToast()
   const {
     pointsBalance,
     draftCode,
@@ -19,12 +22,15 @@ export function CartLoyaltyPanel({ subtotalLyd }: CartLoyaltyPanelProps) {
     validationError,
     previewFor,
     applyDraftCode,
+    applyThresholdCode,
     clearAppliedCode,
     settings,
     redeemEnabled,
     setRedeemEnabled,
     canRedeem,
     redeemProgress,
+    thresholdCode,
+    codeUnlocked,
     lookupPhone,
     setLookupPhone,
     lookupLoading,
@@ -39,6 +45,12 @@ export function CartLoyaltyPanel({ subtotalLyd }: CartLoyaltyPanelProps) {
 
   const handleApply = () => {
     void applyDraftCode(subtotalLyd)
+  }
+
+  const handleCopyThreshold = async () => {
+    if (!thresholdCode) return
+    const ok = await copyText(thresholdCode)
+    pushToast(ok ? t('toast.copied') : t('toast.copyFailed'), ok ? 'success' : 'info')
   }
 
   return (
@@ -74,14 +86,43 @@ export function CartLoyaltyPanel({ subtotalLyd }: CartLoyaltyPanelProps) {
             />
           </div>
           <p className="mt-1.5 text-[11px] text-muted">
-            {canRedeem
+            {codeUnlocked
               ? t('loyalty.redeemReady')
-              : t('loyalty.redeemLocked').replace(
+              : t('loyalty.pointsRemaining').replace(
                   '{n}',
-                  String(settings.minRedeemPoints),
+                  String(redeemProgress.remaining),
                 )}
           </p>
         </div>
+
+        {codeUnlocked && thresholdCode ? (
+          <div className="mt-4 rounded-md border border-precision/35 bg-precision/10 p-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-precision">
+              {t('loyalty.unlockedCode')}
+            </p>
+            <p className="mt-1 break-all font-mono text-lg font-extrabold text-white tabular-nums">
+              {thresholdCode}
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => void handleCopyThreshold()}
+                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md border border-white/20 px-3 text-sm font-bold text-white hover:border-brand"
+              >
+                <Copy className="size-3.5" />
+                {t('loyalty.copyCode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void applyThresholdCode(subtotalLyd)}
+                disabled={validating}
+                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-md btn-brand-gradient px-3 text-sm font-bold text-white disabled:opacity-50"
+              >
+                {t('loyalty.applyUnlocked')}
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         <dl className="mt-4 grid grid-cols-2 gap-2 text-xs sm:text-sm">
           <div className="rounded-md border border-white/10 bg-obsidian/60 px-3 py-2">

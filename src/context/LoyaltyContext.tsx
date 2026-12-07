@@ -20,11 +20,13 @@ import {
   computeLoyaltyPreview,
   computeRedemption,
   DEFAULT_LOYALTY_SETTINGS,
+  isThresholdUnlocked,
   progressTowardRedeem,
 } from '@/utils/loyalty'
 import {
   defaultLoyaltyState,
   readLoyaltyState,
+  reconcileThresholdCode,
   writeLoyaltyState,
 } from '@/utils/loyaltyStorage'
 import { normalizePhone } from '@/utils/phone'
@@ -40,6 +42,9 @@ interface LoyaltyContextValue {
   local: LoyaltyLocalState
   settings: LoyaltySettings
   pointsBalance: number
+  /** Unlocked threshold loyalty/discount code (only when balance >= min). */
+  thresholdCode: string | null
+  codeUnlocked: boolean
   draftCode: string
   setDraftCode: (value: string) => void
   appliedCode: LoyaltyCodeInfo | null
@@ -48,7 +53,12 @@ interface LoyaltyContextValue {
   redeemEnabled: boolean
   setRedeemEnabled: (value: boolean) => void
   canRedeem: boolean
-  redeemProgress: { current: number; target: number; ratio: number }
+  redeemProgress: {
+    current: number
+    target: number
+    ratio: number
+    remaining: number
+  }
   lookupPhone: string
   setLookupPhone: (value: string) => void
   lookupLoading: boolean
@@ -56,6 +66,7 @@ interface LoyaltyContextValue {
   lastReward: LoyaltyOrderReward | null
   previewFor: (subtotalLyd: number) => LoyaltyPreview
   applyDraftCode: (subtotalLyd: number) => Promise<boolean>
+  applyThresholdCode: (subtotalLyd: number) => Promise<boolean>
   clearAppliedCode: () => void
   clearLastReward: () => void
   lookupPointsByPhone: () => Promise<boolean>
@@ -124,6 +135,18 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
 
   const pointsBalance = local.pointsBalance
 
+  const codeUnlocked = useMemo(
+    () => isThresholdUnlocked(pointsBalance, settings.minRedeemPoints),
+    [pointsBalance, settings.minRedeemPoints],
+  )
+
+  const thresholdCode = useMemo(() => {
+    if (!codeUnlocked) return null
+    const code = (local.lastIssuedCode || '').trim().toUpperCase()
+    if (!code || local.usedCodes.includes(code)) return null
+    return code
+  }, [codeUnlocked, local.lastIssuedCode, local.usedCodes])
+
   const canRedeem =
     settings.isRedemptionEnabled &&
     pointsBalance >= settings.minRedeemPoints
@@ -132,6 +155,20 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
     () => progressTowardRedeem(pointsBalance, settings.minRedeemPoints),
     [pointsBalance, settings.minRedeemPoints],
   )
+
+  // Hide/clear threshold code if balance drops below min_redeem_points
+  useEffect(() => {
+    if (codeUnlocked) return
+    if (!local.lastIssuedCode) return
+    setLocal((prev) => {
+      const next = reconcileThresholdCode(prev, settings.minRedeemPoints)
+      if (next === prev || next.lastIssuedCode === prev.lastIssuedCode) {
+        return prev
+      }
+      writeLoyaltyState(next)
+      return next
+    })
+  }, [codeUnlocked, local.lastIssuedCode, settings.minRedeemPoints])
 
   const setDraftCode = useCallback((value: string) => {
     setDraftCodeState(value)
@@ -223,13 +260,45 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
     [draftCode, local, settings, validating],
   )
 
+  const applyThresholdCode = useCallback(
+    async (subtotalLyd: number) => {
+      if (!thresholdCode) return false
+      setDraftCodeState(thresholdCode)
+      setValidating(true)
+      setValidationError(null)
+      try {
+        const result = await validateLoyaltyCode(
+          thresholdCode,
+          subtotalLyd,
+          local,
+          settings,
+        )
+        if (!result.ok) {
+          setAppliedCode(null)
+          setValidationError(reasonToKey(result.reason))
+          return false
+        }
+        setAppliedCode(result.code)
+        setValidationError(null)
+        return true
+      } catch {
+        setAppliedCode(null)
+        setValidationError('loyalty.errorInvalid')
+        return false
+      } finally {
+        setValidating(false)
+      }
+    },
+    [local, settings, thresholdCode],
+  )
+
   const syncBalanceForPhone = useCallback(
     async (phone: string) => {
       const result = await lookupBalanceByPhone(phone, local)
       if (!result.phone) return local.pointsBalance
 
       setLocal((prev) => {
-        const next: LoyaltyLocalState = {
+        const merged: LoyaltyLocalState = {
           ...prev,
           pointsBalance: result.balance,
           pointsRedeemedTotal: Math.max(
@@ -238,13 +307,17 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
           ),
           lastPhone: result.phone,
         }
+        const next = reconcileThresholdCode(
+          merged,
+          settings.minRedeemPoints,
+        )
         writeLoyaltyState(next)
         return next
       })
       setLookupPhoneState(result.phone)
       return result.balance
     },
-    [local],
+    [local, settings.minRedeemPoints],
   )
 
   const lookupPointsByPhone = useCallback(async () => {
@@ -318,6 +391,7 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
         appliedCode,
         preview,
         local: workingLocal,
+        settings,
       })
       setLocal(result.local)
       setLastReward(result.reward)
@@ -336,6 +410,8 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
       local,
       settings,
       pointsBalance,
+      thresholdCode,
+      codeUnlocked,
       draftCode,
       setDraftCode,
       appliedCode,
@@ -352,6 +428,7 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
       lastReward,
       previewFor,
       applyDraftCode,
+      applyThresholdCode,
       clearAppliedCode,
       clearLastReward,
       lookupPointsByPhone,
@@ -362,6 +439,8 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
       local,
       settings,
       pointsBalance,
+      thresholdCode,
+      codeUnlocked,
       draftCode,
       setDraftCode,
       appliedCode,
@@ -378,6 +457,7 @@ export function LoyaltyProvider({ children }: { children: ReactNode }) {
       lastReward,
       previewFor,
       applyDraftCode,
+      applyThresholdCode,
       clearAppliedCode,
       clearLastReward,
       lookupPointsByPhone,

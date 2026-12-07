@@ -95,7 +95,7 @@ export interface LoyaltyHistoryEntry {
   pointsRedeemed: number
   discountLyd: number
   appliedCode: string | null
-  issuedNextCode: string
+  issuedNextCode: string | null
   at: string
 }
 
@@ -118,7 +118,11 @@ export interface LoyaltyOrderReward {
   pointsRedeemed: number
   discountLyd: number
   pointsBalance: number
-  issuedNextCode: string
+  /** Present only when balance >= min_redeem_points after the order. */
+  issuedNextCode: string | null
+  codeUnlocked: boolean
+  pointsToThreshold: number
+  minRedeemPoints: number
   customerName: string
   customerPhone: string
 }
@@ -143,7 +147,10 @@ export interface WhatsAppOrderPayload {
     pointsRedeemed: number
     discountLyd: number
     pointsBalance: number
-    issuedNextCode: string
+    issuedNextCode: string | null
+    codeUnlocked: boolean
+    pointsToThreshold: number
+    minRedeemPoints: number
   }
 }
 
