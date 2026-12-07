@@ -1,10 +1,13 @@
 import type { LoyaltyHistoryEntry, LoyaltyLocalState } from '@/types'
+import { normalizePhone } from '@/utils/phone'
 
-export const LOYALTY_STORAGE_KEY = 'almasfah_loyalty_v1'
+export const LOYALTY_STORAGE_KEY = 'almasfah_loyalty_v2'
 
 export function defaultLoyaltyState(): LoyaltyLocalState {
   return {
     pointsBalance: 0,
+    pointsRedeemedTotal: 0,
+    lastPhone: null,
     history: [],
     lastIssuedCode: null,
     issuedCodes: [],
@@ -23,31 +26,60 @@ function isHistoryEntry(value: unknown): value is LoyaltyHistoryEntry {
   )
 }
 
-export function readLoyaltyState(): LoyaltyLocalState {
+function migrateLegacy(raw: string): LoyaltyLocalState | null {
   try {
-    const raw = localStorage.getItem(LOYALTY_STORAGE_KEY)
-    if (!raw) return defaultLoyaltyState()
-    const parsed = JSON.parse(raw) as Partial<LoyaltyLocalState>
-    const history = Array.isArray(parsed.history)
-      ? parsed.history.filter(isHistoryEntry).slice(0, 40)
-      : []
-    const issuedCodes = Array.isArray(parsed.issuedCodes)
-      ? parsed.issuedCodes.filter((c): c is string => typeof c === 'string')
-      : []
-    const usedCodes = Array.isArray(parsed.usedCodes)
-      ? parsed.usedCodes.filter((c): c is string => typeof c === 'string')
-      : []
-
+    const parsed = JSON.parse(raw) as Partial<LoyaltyLocalState> & {
+      pointsRedeemed?: number
+    }
+    if (!parsed || typeof parsed !== 'object') return null
     return {
       pointsBalance: Math.max(0, Math.trunc(Number(parsed.pointsBalance) || 0)),
-      history,
+      pointsRedeemedTotal: Math.max(
+        0,
+        Math.trunc(
+          Number(parsed.pointsRedeemedTotal ?? parsed.pointsRedeemed) || 0,
+        ),
+      ),
+      lastPhone:
+        typeof parsed.lastPhone === 'string' && parsed.lastPhone
+          ? normalizePhone(parsed.lastPhone)
+          : null,
+      history: Array.isArray(parsed.history)
+        ? parsed.history.filter(isHistoryEntry).map((h) => ({
+            ...h,
+            pointsRedeemed: Math.max(0, Math.trunc(h.pointsRedeemed || 0)),
+            discountLyd: Math.max(0, Math.trunc(h.discountLyd || 0)),
+          }))
+        : [],
       lastIssuedCode:
         typeof parsed.lastIssuedCode === 'string' && parsed.lastIssuedCode
           ? parsed.lastIssuedCode
           : null,
-      issuedCodes,
-      usedCodes,
+      issuedCodes: Array.isArray(parsed.issuedCodes)
+        ? parsed.issuedCodes.filter((c): c is string => typeof c === 'string')
+        : [],
+      usedCodes: Array.isArray(parsed.usedCodes)
+        ? parsed.usedCodes.filter((c): c is string => typeof c === 'string')
+        : [],
     }
+  } catch {
+    return null
+  }
+}
+
+export function readLoyaltyState(): LoyaltyLocalState {
+  try {
+    const raw = localStorage.getItem(LOYALTY_STORAGE_KEY)
+    if (raw) {
+      return migrateLegacy(raw) ?? defaultLoyaltyState()
+    }
+    const legacy = localStorage.getItem('almasfah_loyalty_v1')
+    if (legacy) {
+      const migrated = migrateLegacy(legacy) ?? defaultLoyaltyState()
+      writeLoyaltyState(migrated)
+      return migrated
+    }
+    return defaultLoyaltyState()
   } catch {
     return defaultLoyaltyState()
   }
@@ -64,6 +96,7 @@ export function writeLoyaltyState(state: LoyaltyLocalState): void {
 export function applyLocalReward(
   prev: LoyaltyLocalState,
   entry: LoyaltyHistoryEntry,
+  phone?: string | null,
 ): LoyaltyLocalState {
   const applied = entry.appliedCode?.trim().toUpperCase() || null
   const issued = entry.issuedNextCode.trim().toUpperCase()
@@ -73,9 +106,13 @@ export function applyLocalReward(
   const issuedCodes = issued
     ? Array.from(new Set([...prev.issuedCodes, issued]))
     : prev.issuedCodes
+  const earned = Math.max(0, Math.trunc(entry.pointsEarned))
+  const redeemed = Math.max(0, Math.trunc(entry.pointsRedeemed || 0))
 
   return {
-    pointsBalance: prev.pointsBalance + Math.max(0, Math.trunc(entry.pointsEarned)),
+    pointsBalance: Math.max(0, prev.pointsBalance - redeemed + earned),
+    pointsRedeemedTotal: prev.pointsRedeemedTotal + redeemed,
+    lastPhone: phone ? normalizePhone(phone) : prev.lastPhone,
     history: [entry, ...prev.history].slice(0, 40),
     lastIssuedCode: issued || prev.lastIssuedCode,
     issuedCodes,

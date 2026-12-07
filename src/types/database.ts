@@ -63,6 +63,15 @@ export interface DbContactSettings {
   updated_at: string | null
 }
 
+export interface DbLoyaltySettings {
+  id: number
+  min_redeem_points: number | string | null
+  lyd_per_100_points: number | string | null
+  points_per_10_lyd: number | string | null
+  is_redemption_enabled: boolean | null
+  updated_at: string | null
+}
+
 export interface DbLoyaltyCode {
   id: string
   code: string
@@ -112,6 +121,11 @@ export interface Database {
         Row: DbContactSettings
         Insert: Partial<DbContactSettings> & Pick<DbContactSettings, 'id'>
         Update: Partial<DbContactSettings>
+      }
+      loyalty_settings: {
+        Row: DbLoyaltySettings
+        Insert: Partial<DbLoyaltySettings> & Pick<DbLoyaltySettings, 'id'>
+        Update: Partial<DbLoyaltySettings>
       }
       loyalty_codes: {
         Row: DbLoyaltyCode

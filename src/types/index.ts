@@ -68,11 +68,22 @@ export interface LoyaltyCodeInfo {
   source: 'remote' | 'local'
 }
 
+export interface LoyaltySettings {
+  minRedeemPoints: number
+  lydPer100Points: number
+  pointsPer10Lyd: number
+  isRedemptionEnabled: boolean
+}
+
 export interface LoyaltyPreview {
   subtotalLyd: number
+  payableLyd: number
   basePoints: number
   bonusPoints: number
   totalPoints: number
+  pointsRedeemed: number
+  discountLyd: number
+  projectedBalance: number
   appliedCode: string | null
   multiplier: number
 }
@@ -81,6 +92,8 @@ export interface LoyaltyHistoryEntry {
   orderRef: string
   customerName: string
   pointsEarned: number
+  pointsRedeemed: number
+  discountLyd: number
   appliedCode: string | null
   issuedNextCode: string
   at: string
@@ -88,6 +101,8 @@ export interface LoyaltyHistoryEntry {
 
 export interface LoyaltyLocalState {
   pointsBalance: number
+  pointsRedeemedTotal: number
+  lastPhone: string | null
   history: LoyaltyHistoryEntry[]
   lastIssuedCode: string | null
   issuedCodes: string[]
@@ -100,9 +115,12 @@ export interface LoyaltyOrderReward {
   basePoints: number
   bonusPoints: number
   pointsEarned: number
+  pointsRedeemed: number
+  discountLyd: number
   pointsBalance: number
   issuedNextCode: string
   customerName: string
+  customerPhone: string
 }
 
 export interface WhatsAppOrderPayload {
@@ -122,6 +140,8 @@ export interface WhatsAppOrderPayload {
   loyalty?: {
     appliedCode: string | null
     pointsEarned: number
+    pointsRedeemed: number
+    discountLyd: number
     pointsBalance: number
     issuedNextCode: string
   }

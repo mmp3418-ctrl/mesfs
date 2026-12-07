@@ -12,10 +12,13 @@ import { WHATSAPP_ORDER_NUMBER } from '@/config/contactConfig'
 export function buildWhatsAppOrderPayload(
   form: CheckoutFormData,
   lines: CartLine[],
-  totalLyd: number,
+  subtotalLyd: number,
   locale: Locale,
   loyalty?: LoyaltyOrderReward | null,
 ): WhatsAppOrderPayload {
+  const discountLyd = loyalty?.discountLyd ?? 0
+  const totalLyd = Math.max(0, Math.trunc(subtotalLyd) - Math.max(0, discountLyd))
+
   return {
     customer: {
       fullName: form.fullName.trim(),
@@ -32,7 +35,7 @@ export function buildWhatsAppOrderPayload(
       unitPriceLyd: line.product.priceLyd,
       lineTotalLyd: line.lineTotalLyd,
     })),
-    subtotalLyd: totalLyd,
+    subtotalLyd: Math.max(0, Math.trunc(subtotalLyd)),
     totalLyd,
     locale,
     createdAtIso: new Date().toISOString(),
@@ -40,6 +43,8 @@ export function buildWhatsAppOrderPayload(
       ? {
           appliedCode: loyalty.appliedCode,
           pointsEarned: loyalty.pointsEarned,
+          pointsRedeemed: loyalty.pointsRedeemed,
+          discountLyd: loyalty.discountLyd,
           pointsBalance: loyalty.pointsBalance,
           issuedNextCode: loyalty.issuedNextCode,
         }
@@ -50,11 +55,17 @@ export function buildWhatsAppOrderPayload(
 export function buildWhatsAppOrderMessage(
   form: CheckoutFormData,
   lines: CartLine[],
-  totalLyd: number,
+  subtotalLyd: number,
   locale: Locale,
   loyalty?: LoyaltyOrderReward | null,
 ): string {
-  const payload = buildWhatsAppOrderPayload(form, lines, totalLyd, locale, loyalty)
+  const payload = buildWhatsAppOrderPayload(
+    form,
+    lines,
+    subtotalLyd,
+    locale,
+    loyalty,
+  )
 
   const header =
     locale === 'ar'
@@ -85,7 +96,17 @@ export function buildWhatsAppOrderMessage(
     return `${index + 1}. ${name}\n   × ${item.quantity} | ${unit} | ${locale === 'ar' ? 'الإجمالي' : 'Line'}: ${lineTotalText}`
   })
 
-  const totalLine = `${locale === 'ar' ? 'الإجمالي الكلي' : 'Grand Total'}: ${formatLyd(payload.totalLyd, locale)}`
+  const totalsBlock = [
+    `${locale === 'ar' ? 'المجموع الفرعي' : 'Subtotal'}: ${formatLyd(payload.subtotalLyd, locale)}`,
+  ]
+  if (payload.loyalty && payload.loyalty.discountLyd > 0) {
+    totalsBlock.push(
+      `${locale === 'ar' ? 'خصم النقاط' : 'Points discount'}: −${formatLyd(payload.loyalty.discountLyd, locale)}`,
+    )
+  }
+  totalsBlock.push(
+    `${locale === 'ar' ? 'الإجمالي الكلي' : 'Grand Total'}: ${formatLyd(payload.totalLyd, locale)}`,
+  )
 
   const blocks = [
     header,
@@ -95,7 +116,7 @@ export function buildWhatsAppOrderMessage(
     itemsHeader,
     ...itemLines,
     '',
-    totalLine,
+    ...totalsBlock,
   ]
 
   if (payload.loyalty) {
@@ -107,8 +128,10 @@ export function buildWhatsAppOrderMessage(
       `${locale === 'ar' ? 'الكود المستخدم' : 'Applied Code'}: ${
         payload.loyalty.appliedCode ?? (locale === 'ar' ? 'لا يوجد' : 'None')
       }`,
+      `${locale === 'ar' ? 'النقاط المستبدلة' : 'Points Redeemed'}: ${payload.loyalty.pointsRedeemed}`,
+      `${locale === 'ar' ? 'قيمة الخصم بالنقاط' : 'Points Discount Value'}: ${formatLyd(payload.loyalty.discountLyd, locale)}`,
       `${locale === 'ar' ? 'النقاط المكتسبة' : 'Points Earned'}: ${payload.loyalty.pointsEarned}`,
-      `${locale === 'ar' ? 'رصيد النقاط' : 'Total Points Balance'}: ${payload.loyalty.pointsBalance}`,
+      `${locale === 'ar' ? 'الرصيد الحالي/المتبقي' : 'Current / Remaining Balance'}: ${payload.loyalty.pointsBalance}`,
       `${locale === 'ar' ? 'كود الطلب القادم' : 'New Code for Next Order'}: ${payload.loyalty.issuedNextCode}`,
     )
   }
@@ -119,7 +142,7 @@ export function buildWhatsAppOrderMessage(
 export function openWhatsAppCheckout(
   form: CheckoutFormData,
   lines: CartLine[],
-  totalLyd: number,
+  subtotalLyd: number,
   locale: Locale,
   orderWhatsappNumber: string = WHATSAPP_ORDER_NUMBER,
   loyalty?: LoyaltyOrderReward | null,
@@ -127,7 +150,7 @@ export function openWhatsAppCheckout(
   const message = buildWhatsAppOrderMessage(
     form,
     lines,
-    totalLyd,
+    subtotalLyd,
     locale,
     loyalty,
   )

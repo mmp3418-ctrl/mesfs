@@ -44,7 +44,7 @@ export function WhatsAppCheckoutModal({
   onClose,
 }: WhatsAppCheckoutModalProps) {
   const { locale, t } = useLanguage()
-  const { lines, totalLyd, clearCart } = useCart()
+  const { lines, subtotalLyd, clearCart } = useCart()
   const { contact } = useStoreData()
   const { previewFor, finalizeOrder } = useLoyalty()
   const [form, setForm] = useState<CheckoutFormData>(emptyForm)
@@ -75,7 +75,7 @@ export function WhatsAppCheckoutModal({
 
   if (!open) return null
 
-  const preview = previewFor(totalLyd)
+  const preview = previewFor(subtotalLyd)
 
   const update =
     (field: keyof CheckoutFormData) =>
@@ -94,11 +94,11 @@ export function WhatsAppCheckoutModal({
 
     setSubmitting(true)
     try {
-      const reward = await finalizeOrder(form, totalLyd)
+      const reward = await finalizeOrder(form, subtotalLyd)
       openWhatsAppCheckout(
         form,
         lines,
-        totalLyd,
+        subtotalLyd,
         locale,
         contact.orderWhatsappNumber,
         reward,
@@ -214,10 +214,24 @@ export function WhatsAppCheckoutModal({
           </div>
 
           <div className="mt-6 space-y-2 rounded-lg border border-border-subtle bg-obsidian px-4 py-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-silver">{t('cart.subtotal')}</span>
+              <span className="tabular-nums font-semibold text-white">
+                {formatLyd(subtotalLyd, locale)}
+              </span>
+            </div>
+            {preview.discountLyd > 0 ? (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-silver">{t('loyalty.discount')}</span>
+                <span className="tabular-nums font-semibold text-brand-gold">
+                  −{formatLyd(preview.discountLyd, locale)}
+                </span>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between border-t border-white/10 pt-2">
               <span className="text-sm text-silver">{t('cart.total')}</span>
               <span className="tabular-nums text-lg font-extrabold text-precision">
-                {formatLyd(totalLyd, locale)}
+                {formatLyd(preview.payableLyd, locale)}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs text-silver">

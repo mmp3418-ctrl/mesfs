@@ -3,6 +3,7 @@ import type { LoyaltyOrderReward } from '@/types'
 import { useLanguage } from '@/context/LanguageContext'
 import { useToast } from '@/context/ToastContext'
 import { copyText } from '@/utils/clipboard'
+import { formatLyd } from '@/utils/money'
 
 interface PostOrderLoyaltyCardProps {
   reward: LoyaltyOrderReward
@@ -13,7 +14,7 @@ export function PostOrderLoyaltyCard({
   reward,
   onDismiss,
 }: PostOrderLoyaltyCardProps) {
-  const { t } = useLanguage()
+  const { locale, t } = useLanguage()
   const { pushToast } = useToast()
 
   const handleCopy = async () => {
@@ -41,8 +42,23 @@ export function PostOrderLoyaltyCard({
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <Stat label={t('loyalty.pointsEarned')} value={String(reward.pointsEarned)} accent />
-        <Stat label={t('loyalty.balance')} value={String(reward.pointsBalance)} />
+        <Stat
+          label={t('loyalty.pointsRedeemed')}
+          value={String(reward.pointsRedeemed)}
+        />
+        <Stat
+          label={t('loyalty.discount')}
+          value={formatLyd(reward.discountLyd, locale)}
+        />
+        <Stat
+          label={t('loyalty.pointsEarned')}
+          value={String(reward.pointsEarned)}
+          accent
+        />
+        <Stat
+          label={t('loyalty.balanceRemaining')}
+          value={String(reward.pointsBalance)}
+        />
         <Stat
           label={t('loyalty.applied')}
           value={reward.appliedCode ?? t('loyalty.none')}

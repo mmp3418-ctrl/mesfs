@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
@@ -13,10 +13,15 @@ import { formatLyd } from '@/utils/money'
 
 export function CartPage() {
   const { locale, t, L } = useLanguage()
-  const { lines, subtotalLyd, totalLyd, setQuantity, removeItem, itemCount } =
-    useCart()
-  const { lastReward, clearLastReward } = useLoyalty()
+  const { lines, subtotalLyd, setQuantity, removeItem, itemCount } = useCart()
+  const { lastReward, clearLastReward, previewFor } = useLoyalty()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
+
+  const loyaltyPreview = useMemo(
+    () => previewFor(subtotalLyd),
+    [previewFor, subtotalLyd],
+  )
+  const payableLyd = loyaltyPreview.payableLyd
 
   if (itemCount === 0) {
     return (
@@ -134,10 +139,18 @@ export function CartPage() {
                   {formatLyd(subtotalLyd, locale)}
                 </span>
               </div>
+              {loyaltyPreview.discountLyd > 0 ? (
+                <div className="mt-3 flex items-center justify-between text-sm">
+                  <span className="text-silver">{t('loyalty.discount')}</span>
+                  <span className="tabular-nums font-semibold text-brand-gold">
+                    −{formatLyd(loyaltyPreview.discountLyd, locale)}
+                  </span>
+                </div>
+              ) : null}
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
                 <span className="font-bold text-white">{t('cart.total')}</span>
                 <span className="tabular-nums text-xl font-extrabold text-precision">
-                  {formatLyd(totalLyd, locale)}
+                  {formatLyd(payableLyd, locale)}
                 </span>
               </div>
 

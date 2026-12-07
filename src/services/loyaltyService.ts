@@ -4,22 +4,64 @@ import type {
   LoyaltyLocalState,
   LoyaltyOrderReward,
   LoyaltyPreview,
+  LoyaltySettings,
 } from '@/types'
-import type { DbLoyaltyCode } from '@/types/database'
+import type { DbLoyaltyCode, DbLoyaltyLedger, DbLoyaltySettings } from '@/types/database'
 import { supabase } from '@/lib/supabase'
 import {
   computeLoyaltyPreview,
   createOrderRef,
+  DEFAULT_LOYALTY_SETTINGS,
+  encodeLedgerNotes,
   generateLoyaltyCode,
   normalizeLoyaltyCode,
+  parseLedgerNotes,
   toSafeFloat,
   toSafeInt,
 } from '@/utils/loyalty'
+import { normalizePhone, phoneLookupVariants } from '@/utils/phone'
 import {
   applyLocalReward,
   readLoyaltyState,
   writeLoyaltyState,
 } from '@/utils/loyaltyStorage'
+
+function mapSettings(row: DbLoyaltySettings | null): LoyaltySettings {
+  if (!row) return { ...DEFAULT_LOYALTY_SETTINGS }
+  return {
+    minRedeemPoints: Math.max(
+      1,
+      toSafeInt(row.min_redeem_points, DEFAULT_LOYALTY_SETTINGS.minRedeemPoints),
+    ),
+    lydPer100Points: Math.max(
+      0,
+      toSafeFloat(row.lyd_per_100_points, DEFAULT_LOYALTY_SETTINGS.lydPer100Points),
+    ),
+    pointsPer10Lyd: Math.max(
+      0,
+      toSafeInt(row.points_per_10_lyd, DEFAULT_LOYALTY_SETTINGS.pointsPer10Lyd),
+    ),
+    isRedemptionEnabled: row.is_redemption_enabled !== false,
+  }
+}
+
+export async function fetchLoyaltySettings(): Promise<LoyaltySettings> {
+  try {
+    const { data, error } = await supabase
+      .from('loyalty_settings')
+      .select('*')
+      .eq('id', 1)
+      .maybeSingle()
+    if (error) {
+      console.error('[loyalty] settings fetch failed', error.message)
+      return { ...DEFAULT_LOYALTY_SETTINGS }
+    }
+    return mapSettings(data as DbLoyaltySettings | null)
+  } catch (err) {
+    console.error('[loyalty] settings exception', err)
+    return { ...DEFAULT_LOYALTY_SETTINGS }
+  }
+}
 
 function mapCodeRow(row: DbLoyaltyCode, source: 'remote' | 'local'): LoyaltyCodeInfo {
   return {
@@ -63,6 +105,7 @@ export async function validateLoyaltyCode(
   rawCode: string,
   subtotalLyd: number,
   local: LoyaltyLocalState = readLoyaltyState(),
+  settings: LoyaltySettings = DEFAULT_LOYALTY_SETTINGS,
 ): Promise<LoyaltyValidateResult> {
   const code = normalizeLoyaltyCode(rawCode)
   if (!code) return { ok: false, reason: 'empty' }
@@ -88,6 +131,7 @@ export async function validateLoyaltyCode(
           bonusPoints: mapped.bonusPoints,
           multiplier: mapped.multiplier,
           appliedCode: mapped.code,
+          pointsPer10Lyd: settings.pointsPer10Lyd,
         }),
       }
     }
@@ -108,14 +152,113 @@ export async function validateLoyaltyCode(
       bonusPoints: localCode.bonusPoints,
       multiplier: localCode.multiplier,
       appliedCode: localCode.code,
+      pointsPer10Lyd: settings.pointsPer10Lyd,
     }),
   }
 }
 
-async function insertUniqueCode(
-  orderRef: string,
-  attempts = 6,
-): Promise<string> {
+export function computeBalanceFromLedgerRows(
+  rows: DbLoyaltyLedger[],
+): { earned: number; redeemed: number; balance: number } {
+  let earned = 0
+  let redeemed = 0
+  for (const row of rows) {
+    const status = (row.status || '').toLowerCase()
+    if (status === 'rejected' || status === 'cancelled' || status === 'void') {
+      continue
+    }
+    earned += Math.max(0, toSafeInt(row.total_points_earned, 0))
+    const meta = parseLedgerNotes(row.notes)
+    redeemed += Math.max(0, meta.pointsRedeemed)
+  }
+  return {
+    earned,
+    redeemed,
+    balance: Math.max(0, earned - redeemed),
+  }
+}
+
+export async function lookupBalanceByPhone(
+  rawPhone: string,
+  local: LoyaltyLocalState = readLoyaltyState(),
+): Promise<{
+  phone: string
+  balance: number
+  earned: number
+  redeemed: number
+  source: 'remote' | 'local' | 'merged'
+}> {
+  const phone = normalizePhone(rawPhone)
+  if (!phone) {
+    return {
+      phone: '',
+      balance: local.pointsBalance,
+      earned: local.pointsBalance + local.pointsRedeemedTotal,
+      redeemed: local.pointsRedeemedTotal,
+      source: 'local',
+    }
+  }
+
+  const variants = phoneLookupVariants(rawPhone)
+
+  try {
+    const { data, error } = await supabase
+      .from('loyalty_ledger')
+      .select(
+        'order_ref,customer_phone,total_points_earned,status,notes,issued_next_code,created_at',
+      )
+      .in('customer_phone', variants)
+      .order('created_at', { ascending: false })
+      .limit(200)
+
+    if (error) {
+      console.error('[loyalty] phone lookup failed', error.message)
+      return {
+        phone,
+        balance: local.pointsBalance,
+        earned: local.pointsBalance + local.pointsRedeemedTotal,
+        redeemed: local.pointsRedeemedTotal,
+        source: 'local',
+      }
+    }
+
+    const rows = (data ?? []) as DbLoyaltyLedger[]
+    const remote = computeBalanceFromLedgerRows(rows)
+    const remoteRefs = new Set(rows.map((r) => r.order_ref))
+
+    // Include local pending history not yet visible remotely
+    let pendingEarned = 0
+    let pendingRedeemed = 0
+    for (const entry of local.history) {
+      if (remoteRefs.has(entry.orderRef)) continue
+      pendingEarned += Math.max(0, entry.pointsEarned)
+      pendingRedeemed += Math.max(0, entry.pointsRedeemed || 0)
+    }
+
+    const earned = remote.earned + pendingEarned
+    const redeemed = remote.redeemed + pendingRedeemed
+    const balance = Math.max(0, earned - redeemed)
+
+    return {
+      phone,
+      balance,
+      earned,
+      redeemed,
+      source: pendingEarned > 0 || pendingRedeemed > 0 ? 'merged' : 'remote',
+    }
+  } catch (err) {
+    console.error('[loyalty] phone lookup exception', err)
+    return {
+      phone,
+      balance: local.pointsBalance,
+      earned: local.pointsBalance + local.pointsRedeemedTotal,
+      redeemed: local.pointsRedeemedTotal,
+      source: 'local',
+    }
+  }
+}
+
+async function insertUniqueCode(orderRef: string, attempts = 6): Promise<string> {
   for (let i = 0; i < attempts; i += 1) {
     const code = generateLoyaltyCode('MSF')
     const { data, error } = await supabase
@@ -135,8 +278,10 @@ async function insertUniqueCode(
 
     if (!error && data?.code) return normalizeLoyaltyCode(data.code)
 
-    // Unique conflict — retry with a new code
-    if (error && (error.code === '23505' || /duplicate|unique/i.test(error.message))) {
+    if (
+      error &&
+      (error.code === '23505' || /duplicate|unique/i.test(error.message))
+    ) {
       continue
     }
 
@@ -146,7 +291,6 @@ async function insertUniqueCode(
     }
   }
 
-  // Local-only fallback code if remote insert fails
   return generateLoyaltyCode('MSF')
 }
 
@@ -189,18 +333,24 @@ export async function completeLoyaltyOrder(
   input: CompleteLoyaltyOrderInput,
 ): Promise<CompleteLoyaltyOrderResult> {
   const orderRef = createOrderRef()
-  const customerLabel = `${input.form.fullName.trim()} / ${input.form.phone.trim()}`
+  const phone = normalizePhone(input.form.phone)
+  const customerLabel = `${input.form.fullName.trim()} / ${phone || input.form.phone.trim()}`
   const preview = input.preview
   const appliedCode = input.appliedCode?.code ?? null
 
   const issuedNextCode = await insertUniqueCode(orderRef)
   await markCodeUsed(input.appliedCode, customerLabel)
 
+  const notes = encodeLedgerNotes({
+    pointsRedeemed: preview.pointsRedeemed,
+    discountLyd: preview.discountLyd,
+  })
+
   try {
     const { error } = await supabase.from('loyalty_ledger').insert({
       order_ref: orderRef,
       customer_name: input.form.fullName.trim(),
-      customer_phone: input.form.phone.trim(),
+      customer_phone: phone || input.form.phone.trim(),
       order_subtotal: preview.subtotalLyd,
       base_points: preview.basePoints,
       bonus_points: preview.bonusPoints,
@@ -208,21 +358,27 @@ export async function completeLoyaltyOrder(
       applied_code: appliedCode ?? '',
       issued_next_code: issuedNextCode,
       status: 'pending',
-      notes: '',
+      notes,
     })
     if (error) console.error('[loyalty] ledger insert failed', error.message)
   } catch (err) {
     console.error('[loyalty] ledger insert exception', err)
   }
 
-  const nextLocal = applyLocalReward(input.local, {
-    orderRef,
-    customerName: input.form.fullName.trim(),
-    pointsEarned: preview.totalPoints,
-    appliedCode,
-    issuedNextCode,
-    at: new Date().toISOString(),
-  })
+  const nextLocal = applyLocalReward(
+    input.local,
+    {
+      orderRef,
+      customerName: input.form.fullName.trim(),
+      pointsEarned: preview.totalPoints,
+      pointsRedeemed: preview.pointsRedeemed,
+      discountLyd: preview.discountLyd,
+      appliedCode,
+      issuedNextCode,
+      at: new Date().toISOString(),
+    },
+    phone || input.form.phone,
+  )
   writeLoyaltyState(nextLocal)
 
   return {
@@ -233,9 +389,12 @@ export async function completeLoyaltyOrder(
       basePoints: preview.basePoints,
       bonusPoints: preview.bonusPoints,
       pointsEarned: preview.totalPoints,
+      pointsRedeemed: preview.pointsRedeemed,
+      discountLyd: preview.discountLyd,
       pointsBalance: nextLocal.pointsBalance,
       issuedNextCode,
       customerName: input.form.fullName.trim(),
+      customerPhone: phone || input.form.phone.trim(),
     },
   }
 }
