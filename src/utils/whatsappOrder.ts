@@ -2,6 +2,7 @@ import type {
   CartLine,
   CheckoutFormData,
   Locale,
+  LoyaltyOrderReward,
   WhatsAppOrderPayload,
 } from '@/types'
 import { formatLyd } from '@/utils/money'
@@ -13,6 +14,7 @@ export function buildWhatsAppOrderPayload(
   lines: CartLine[],
   totalLyd: number,
   locale: Locale,
+  loyalty?: LoyaltyOrderReward | null,
 ): WhatsAppOrderPayload {
   return {
     customer: {
@@ -34,6 +36,14 @@ export function buildWhatsAppOrderPayload(
     totalLyd,
     locale,
     createdAtIso: new Date().toISOString(),
+    loyalty: loyalty
+      ? {
+          appliedCode: loyalty.appliedCode,
+          pointsEarned: loyalty.pointsEarned,
+          pointsBalance: loyalty.pointsBalance,
+          issuedNextCode: loyalty.issuedNextCode,
+        }
+      : undefined,
   }
 }
 
@@ -42,8 +52,9 @@ export function buildWhatsAppOrderMessage(
   lines: CartLine[],
   totalLyd: number,
   locale: Locale,
+  loyalty?: LoyaltyOrderReward | null,
 ): string {
-  const payload = buildWhatsAppOrderPayload(form, lines, totalLyd, locale)
+  const payload = buildWhatsAppOrderPayload(form, lines, totalLyd, locale, loyalty)
 
   const header =
     locale === 'ar'
@@ -76,9 +87,33 @@ export function buildWhatsAppOrderMessage(
 
   const totalLine = `${locale === 'ar' ? 'الإجمالي الكلي' : 'Grand Total'}: ${formatLyd(payload.totalLyd, locale)}`
 
-  return [header, '', ...customerBlock, '', itemsHeader, ...itemLines, '', totalLine].join(
-    '\n',
-  )
+  const blocks = [
+    header,
+    '',
+    ...customerBlock,
+    '',
+    itemsHeader,
+    ...itemLines,
+    '',
+    totalLine,
+  ]
+
+  if (payload.loyalty) {
+    const loyaltyHeader =
+      locale === 'ar' ? '—— نقاط الولاء ——' : '—— Loyalty Points ——'
+    blocks.push(
+      '',
+      loyaltyHeader,
+      `${locale === 'ar' ? 'الكود المستخدم' : 'Applied Code'}: ${
+        payload.loyalty.appliedCode ?? (locale === 'ar' ? 'لا يوجد' : 'None')
+      }`,
+      `${locale === 'ar' ? 'النقاط المكتسبة' : 'Points Earned'}: ${payload.loyalty.pointsEarned}`,
+      `${locale === 'ar' ? 'رصيد النقاط' : 'Total Points Balance'}: ${payload.loyalty.pointsBalance}`,
+      `${locale === 'ar' ? 'كود الطلب القادم' : 'New Code for Next Order'}: ${payload.loyalty.issuedNextCode}`,
+    )
+  }
+
+  return blocks.join('\n')
 }
 
 export function openWhatsAppCheckout(
@@ -87,8 +122,15 @@ export function openWhatsAppCheckout(
   totalLyd: number,
   locale: Locale,
   orderWhatsappNumber: string = WHATSAPP_ORDER_NUMBER,
+  loyalty?: LoyaltyOrderReward | null,
 ): void {
-  const message = buildWhatsAppOrderMessage(form, lines, totalLyd, locale)
+  const message = buildWhatsAppOrderMessage(
+    form,
+    lines,
+    totalLyd,
+    locale,
+    loyalty,
+  )
   const url = getWhatsAppOrderLink(
     encodeURIComponent(message),
     orderWhatsappNumber,

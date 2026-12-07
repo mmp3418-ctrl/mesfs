@@ -3,6 +3,7 @@ import { LanguageProvider } from '@/context/LanguageContext'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { StoreDataProvider } from '@/context/StoreDataContext'
 import { CartProvider } from '@/context/CartContext'
+import { LoyaltyProvider } from '@/context/LoyaltyContext'
 import { ToastProvider } from '@/context/ToastContext'
 import { Layout } from '@/components/layout/Layout'
 import { HomePage } from '@/pages/HomePage'
@@ -18,17 +19,19 @@ export default function App() {
         <ToastProvider>
           <StoreDataProvider>
             <CartProvider>
-              <BrowserRouter>
-                <Routes>
-                  <Route element={<Layout />}>
-                    <Route index element={<HomePage />} />
-                    <Route path="products" element={<ProductsPage />} />
-                    <Route path="cart" element={<CartPage />} />
-                    <Route path="about" element={<AboutPage />} />
-                    <Route path="contact" element={<ContactPage />} />
-                  </Route>
-                </Routes>
-              </BrowserRouter>
+              <LoyaltyProvider>
+                <BrowserRouter>
+                  <Routes>
+                    <Route element={<Layout />}>
+                      <Route index element={<HomePage />} />
+                      <Route path="products" element={<ProductsPage />} />
+                      <Route path="cart" element={<CartPage />} />
+                      <Route path="about" element={<AboutPage />} />
+                      <Route path="contact" element={<ContactPage />} />
+                    </Route>
+                  </Routes>
+                </BrowserRouter>
+              </LoyaltyProvider>
             </CartProvider>
           </StoreDataProvider>
         </ToastProvider>

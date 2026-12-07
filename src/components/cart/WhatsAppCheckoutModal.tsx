@@ -1,8 +1,9 @@
 import { useEffect, useId, useState } from 'react'
-import { X, MessageCircle } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import type { CheckoutFormData } from '@/types'
 import { useLanguage } from '@/context/LanguageContext'
 import { useCart } from '@/context/CartContext'
+import { useLoyalty } from '@/context/LoyaltyContext'
 import { useStoreData } from '@/context/StoreDataContext'
 import { openWhatsAppCheckout } from '@/utils/whatsappOrder'
 import { formatLyd } from '@/utils/money'
@@ -45,6 +46,7 @@ export function WhatsAppCheckoutModal({
   const { locale, t } = useLanguage()
   const { lines, totalLyd, clearCart } = useCart()
   const { contact } = useStoreData()
+  const { previewFor, finalizeOrder } = useLoyalty()
   const [form, setForm] = useState<CheckoutFormData>(emptyForm)
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitting, setSubmitting] = useState(false)
@@ -73,6 +75,8 @@ export function WhatsAppCheckoutModal({
 
   if (!open) return null
 
+  const preview = previewFor(totalLyd)
+
   const update =
     (field: keyof CheckoutFormData) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -80,7 +84,7 @@ export function WhatsAppCheckoutModal({
       setErrors((prev) => ({ ...prev, [field]: undefined }))
     }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (submitting || lines.length === 0) return
 
@@ -89,15 +93,22 @@ export function WhatsAppCheckoutModal({
     if (Object.keys(nextErrors).length > 0) return
 
     setSubmitting(true)
-    openWhatsAppCheckout(
-      form,
-      lines,
-      totalLyd,
-      locale,
-      contact.orderWhatsappNumber,
-    )
-    clearCart()
-    onClose()
+    try {
+      const reward = await finalizeOrder(form, totalLyd)
+      openWhatsAppCheckout(
+        form,
+        lines,
+        totalLyd,
+        locale,
+        contact.orderWhatsappNumber,
+        reward,
+      )
+      clearCart()
+      onClose()
+    } catch (err) {
+      console.error('[checkout] loyalty finalize failed', err)
+      setSubmitting(false)
+    }
   }
 
   const fieldClass =
@@ -137,7 +148,11 @@ export function WhatsAppCheckoutModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6" noValidate>
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="overflow-y-auto p-4 sm:p-6"
+          noValidate
+        >
           <div className="space-y-4">
             <Field id="fullName" label={t('checkout.fullName')} error={errors.fullName}>
               <input
@@ -198,11 +213,19 @@ export function WhatsAppCheckoutModal({
             </Field>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-lg border border-border-subtle bg-obsidian px-4 py-3">
-            <span className="text-sm text-silver">{t('cart.total')}</span>
-            <span className="tabular-nums text-lg font-extrabold text-precision">
-              {formatLyd(totalLyd, locale)}
-            </span>
+          <div className="mt-6 space-y-2 rounded-lg border border-border-subtle bg-obsidian px-4 py-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-silver">{t('cart.total')}</span>
+              <span className="tabular-nums text-lg font-extrabold text-precision">
+                {formatLyd(totalLyd, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-silver">
+              <span>{t('loyalty.thisOrder')}</span>
+              <span className="tabular-nums font-bold text-brand-gold">
+                +{preview.totalPoints} {t('loyalty.pointsUnit')}
+              </span>
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -219,7 +242,7 @@ export function WhatsAppCheckoutModal({
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md btn-brand-gradient px-5 text-sm font-bold text-white shadow-sm disabled:opacity-60"
             >
               <MessageCircle className="size-4" />
-              {t('checkout.submit')}
+              {submitting ? t('loyalty.finalizing') : t('checkout.submit')}
             </button>
           </div>
         </form>

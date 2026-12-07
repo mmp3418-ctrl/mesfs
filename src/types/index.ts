@@ -56,6 +56,55 @@ export interface CheckoutFormData {
   notes?: string
 }
 
+export interface LoyaltyCodeInfo {
+  id?: string
+  code: string
+  bonusPoints: number
+  multiplier: number
+  minOrderAmount: number
+  isSingleUse: boolean
+  isUsed: boolean
+  isActive: boolean
+  source: 'remote' | 'local'
+}
+
+export interface LoyaltyPreview {
+  subtotalLyd: number
+  basePoints: number
+  bonusPoints: number
+  totalPoints: number
+  appliedCode: string | null
+  multiplier: number
+}
+
+export interface LoyaltyHistoryEntry {
+  orderRef: string
+  customerName: string
+  pointsEarned: number
+  appliedCode: string | null
+  issuedNextCode: string
+  at: string
+}
+
+export interface LoyaltyLocalState {
+  pointsBalance: number
+  history: LoyaltyHistoryEntry[]
+  lastIssuedCode: string | null
+  issuedCodes: string[]
+  usedCodes: string[]
+}
+
+export interface LoyaltyOrderReward {
+  orderRef: string
+  appliedCode: string | null
+  basePoints: number
+  bonusPoints: number
+  pointsEarned: number
+  pointsBalance: number
+  issuedNextCode: string
+  customerName: string
+}
+
 export interface WhatsAppOrderPayload {
   customer: CheckoutFormData
   items: Array<{
@@ -70,6 +119,12 @@ export interface WhatsAppOrderPayload {
   totalLyd: number
   locale: Locale
   createdAtIso: string
+  loyalty?: {
+    appliedCode: string | null
+    pointsEarned: number
+    pointsBalance: number
+    issuedNextCode: string
+  }
 }
 
 export interface ContactSlot {

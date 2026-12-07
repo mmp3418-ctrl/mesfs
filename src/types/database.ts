@@ -63,6 +63,37 @@ export interface DbContactSettings {
   updated_at: string | null
 }
 
+export interface DbLoyaltyCode {
+  id: string
+  code: string
+  bonus_points: number | string | null
+  multiplier: number | string | null
+  min_order_amount: number | string | null
+  is_single_use: boolean | null
+  is_used: boolean | null
+  is_active: boolean | null
+  issued_for_order_ref: string | null
+  used_by_customer: string | null
+  used_at: string | null
+  created_at: string | null
+}
+
+export interface DbLoyaltyLedger {
+  id: string
+  order_ref: string
+  customer_name: string | null
+  customer_phone: string | null
+  order_subtotal: number | string | null
+  base_points: number | null
+  bonus_points: number | null
+  total_points_earned: number | null
+  applied_code: string | null
+  issued_next_code: string | null
+  status: string | null
+  notes: string | null
+  created_at: string | null
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -81,6 +112,16 @@ export interface Database {
         Row: DbContactSettings
         Insert: Partial<DbContactSettings> & Pick<DbContactSettings, 'id'>
         Update: Partial<DbContactSettings>
+      }
+      loyalty_codes: {
+        Row: DbLoyaltyCode
+        Insert: Partial<DbLoyaltyCode> & Pick<DbLoyaltyCode, 'code'>
+        Update: Partial<DbLoyaltyCode>
+      }
+      loyalty_ledger: {
+        Row: DbLoyaltyLedger
+        Insert: Partial<DbLoyaltyLedger> & Pick<DbLoyaltyLedger, 'order_ref'>
+        Update: Partial<DbLoyaltyLedger>
       }
     }
   }

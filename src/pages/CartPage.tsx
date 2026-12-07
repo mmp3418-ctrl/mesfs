@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Minus, Plus, Trash2, MessageCircle, ShoppingBag } from 'lucide-react'
+import { MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useCart } from '@/context/CartContext'
+import { useLoyalty } from '@/context/LoyaltyContext'
 import { SectionHeading } from '@/components/common/SectionHeading'
 import { ProductVisual } from '@/components/product/ProductVisual'
+import { CartLoyaltyPanel } from '@/components/cart/CartLoyaltyPanel'
+import { PostOrderLoyaltyCard } from '@/components/cart/PostOrderLoyaltyCard'
 import { WhatsAppCheckoutModal } from '@/components/cart/WhatsAppCheckoutModal'
 import { formatLyd } from '@/utils/money'
 
@@ -12,12 +15,21 @@ export function CartPage() {
   const { locale, t, L } = useLanguage()
   const { lines, subtotalLyd, totalLyd, setQuantity, removeItem, itemCount } =
     useCart()
+  const { lastReward, clearLastReward } = useLoyalty()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
   if (itemCount === 0) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <SectionHeading title={t('cart.title')} subtitle={t('cart.subtitle')} />
+        {lastReward ? (
+          <div className="mt-8">
+            <PostOrderLoyaltyCard
+              reward={lastReward}
+              onDismiss={clearLastReward}
+            />
+          </div>
+        ) : null}
         <div className="mt-10 flex flex-col items-center rounded-xl border border-border-subtle bg-surface px-6 py-16 text-center card-engineered">
           <ShoppingBag className="size-12 text-silver" strokeWidth={1.5} />
           <p className="mt-4 text-ink-soft">{t('cart.empty')}</p>
@@ -37,7 +49,16 @@ export function CartPage() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <SectionHeading title={t('cart.title')} subtitle={t('cart.subtitle')} />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+        {lastReward ? (
+          <div className="mt-8">
+            <PostOrderLoyaltyCard
+              reward={lastReward}
+              onDismiss={clearLastReward}
+            />
+          </div>
+        ) : null}
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_minmax(260px,320px)]">
           <ul className="space-y-4">
             {lines.map((line) => (
               <li
@@ -119,6 +140,8 @@ export function CartPage() {
                   {formatLyd(totalLyd, locale)}
                 </span>
               </div>
+
+              <CartLoyaltyPanel subtotalLyd={subtotalLyd} />
 
               <button
                 type="button"
